@@ -21,6 +21,13 @@ describe("Preview mobile optimization", () => {
     expect(page).toContain("78cqw");
   });
 
+  it("plays the hero video independently of scroll progress", () => {
+    expect(page).toContain("autoPlay muted loop playsInline");
+    expect(page).toContain("<AlwaysOnVideo src={video} poster={poster} />");
+    expect(page).not.toContain("SCRUB_SECONDS");
+    expect(page).not.toContain("progress={scrollYProgress}");
+  });
+
   it("styles compact previews for touch and safe-area insets", () => {
     expect(css).toContain("@custom-variant pv-sm (&:where(.pv-sm-up, .pv-sm-up *))");
     expect(css).toContain("@custom-variant pv-md (&:where(.pv-md-up, .pv-md-up *))");

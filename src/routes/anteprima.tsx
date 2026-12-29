@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties, type RefObject } from "react";
 import { MapPin, Phone, Star, Clock, MessageCircle, Navigation, Check, Quote, ChevronDown, ChevronLeft, ChevronRight, Award, Heart, Sparkles, Instagram, Facebook, CalendarDays, Bot, X, Send, Menu, Users, Wrench, Hammer, Cog, Ruler, Drill, Settings, UtensilsCrossed, Pizza, ChefHat, Wine, Coffee, Soup, Scissors, Flower2, Brush, Droplet, Stethoscope, HeartPulse, Pill, Activity, Syringe, ShieldPlus, Plus, Minus, ArrowLeft, ArrowRight, Trash2, type LucideIcon } from "lucide-react";
-import { MotionConfig, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 import { PreviewActivation } from "@/components/PreviewActivation";
@@ -56,35 +56,9 @@ const STAFF: Record<PreviewTheme, [string, string][]> = {
   craft: [["Il titolare", "Diagnosi chiara e preventivo prima di iniziare."], ["I tecnici", "Attrezzatura moderna e lavoro pulito."], ["Accettazione", "Ti aggiorna su tempi e stato del lavoro."]],
 };
 
-/** Seconds of footage the scroll moves through while the opening stays pinned. */
-const SCRUB_SECONDS = 9;
-
-/** Muted looping hero video that cannot be paused: no controls, no taps, and it restarts itself whenever the browser stops it.
- *  With `progress`, scrolling down also moves the footage forward and scrolling up rewinds it. */
-function AlwaysOnVideo({ src, poster, lazy = false, progress }: { src: string; poster: string; lazy?: boolean; progress?: MotionValue<number> }) {
+/** Muted looping hero video that cannot be paused: no controls, no taps, and it restarts itself whenever the browser stops it. */
+function AlwaysOnVideo({ src, poster, lazy = false }: { src: string; poster: string; lazy?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || !progress) return;
-    let last = progress.get();
-    let pending = 0;
-    let frame = 0;
-    // One seek at a time: phones drop frames when seeks pile up, so later scroll steps are summed and applied together.
-    const step = () => {
-      frame = 0;
-      if (!Number.isFinite(v.duration) || v.duration <= 0) return;
-      if (v.seeking) { frame = requestAnimationFrame(step); return; }
-      if (Math.abs(pending) < 0.03) return;
-      v.currentTime = (((v.currentTime + pending) % v.duration) + v.duration) % v.duration;
-      pending = 0;
-    };
-    const off = progress.on("change", (p) => {
-      pending += (p - last) * SCRUB_SECONDS;
-      last = p;
-      if (!frame) frame = requestAnimationFrame(step);
-    });
-    return () => { off(); cancelAnimationFrame(frame); };
-  }, [progress, src]);
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
@@ -116,11 +90,9 @@ function AlwaysOnVideo({ src, poster, lazy = false, progress }: { src: string; p
   );
 }
 
-/** Shared cinematic opening: pinned full-screen footage that advances with the scroll, name bottom-left, two square buttons, quiet corner notes. */
+/** Shared cinematic opening: pinned full-screen footage plays independently of scrolling. */
 function CinematicHero({ name, label, place, video, poster, embedded = false, children }: { name: string; label: string; place: string; video: string; poster: string; embedded?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = usePreviewScroll({ target: ref, offset: ["start start", "end end"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
   const title = name.trim();
   // The longest word sets the size, so names never break mid-word on narrow phones.
   const longest = Math.max(1, ...title.split(/\s+/).map((w) => w.length));
@@ -129,9 +101,9 @@ function CinematicHero({ name, label, place, video, poster, embedded = false, ch
   return (
     <section ref={ref} data-pv-hero className={`relative text-preview-hero ${embedded ? "h-[calc(var(--pv-viewport-h,42rem)*1.9)]" : "h-[190svh]"}`}>
       <div className={`sticky top-0 isolate flex flex-col justify-end overflow-hidden bg-preview-shade ${embedded ? "min-h-[var(--pv-viewport-h,42rem)]" : "min-h-[100svh]"}`}>
-        <motion.div style={{ scale }} className="absolute inset-0 -z-10 will-change-transform">
-          <AlwaysOnVideo src={video} poster={poster} progress={scrollYProgress} />
-        </motion.div>
+        <div className="absolute inset-0 -z-10">
+          <AlwaysOnVideo src={video} poster={poster} />
+        </div>
         <div className="pv-cine-overlay absolute inset-0 -z-10" />
         <div className="pv-media-copy w-full px-5 pt-24 pv-md:px-10 pv-lg:px-14">
           <p className="pv-hero-chip pv-drop mb-3 pv-md:mb-5">{label}</p>
@@ -1487,7 +1459,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
           </div>
         </div>
       ) : (<div key="home" className="pv-page-in">
-      {/* HERO: video fissato a schermo intero che avanza con lo scroll */}
+      {/* HERO: video fissato a schermo intero, riprodotto indipendentemente dallo scroll */}
       <CinematicHero name={data.n} label={`${data.c} · ${town}`} place={`${town}${now ? ` · ${now.getFullYear()}` : ""}`} video={heroVideo} poster={heroPoster} embedded={embedded}>
         <div className="pv-drop mt-5 max-w-xl text-base leading-relaxed text-preview-hero/90 pv-md:text-lg">{heroText}</div>
         {heroFacts}{heroActions}

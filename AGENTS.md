@@ -38,7 +38,7 @@
 - Preview photos: real listings (Apify → Lead.place.photos, OSM image tags) beat sector stock.
 - Preview AI instructions are static; facts are untrusted JSON. Optional headline/subheadline/steps preserve old caches.
 - Preview counters are service-only, deduped daily by a server-keyed network fingerprint (no addresses stored), owners excluded.
-- Preview hero: one pinned CinematicHero for all designs (owner choice); AlwaysOnVideo stays muted, unstoppable; scroll adds coalesced seeks, so sector clips need dense keyframes; videos re-bundled to public/videos in ZIPs. Scroll effects ignore reduced-motion (owner choice) and never set page-wide React state per step.
+- Preview hero: one pinned CinematicHero for all designs (owner choice); AlwaysOnVideo stays muted, unstoppable and plays independently of scroll; videos re-bundled to public/videos in ZIPs. Scroll effects ignore reduced-motion (owner choice) and never set page-wide React state per step.
 - Previews are phone-first by container width: a root ResizeObserver sets `pv-mobile` / `pv-sm-up` / `pv-md-up` / `pv-lg-up`; use `pv-sm:` / `pv-md:` / `pv-lg:` variants, never viewport breakpoints, so Studio frame, `/p/` and ZIPs match (44px touch targets, safe areas, no touch tilt).
 - Random /p/ links recheck access; CRM deletion revokes atomically. Embedded previews need sign-in; ZIPs are independent.
 - Pixabay stock (stock.server.ts): once per sector on click, copied to private `stock-media` bucket (no hotlinking allowed), credited, bundled in ZIPs.
