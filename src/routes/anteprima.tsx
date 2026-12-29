@@ -90,9 +90,17 @@ function AlwaysOnVideo({ src, poster, lazy = false }: { src: string; poster: str
   );
 }
 
+const HERO_MARKS: Record<PreviewTheme, LucideIcon> = {
+  food: Pizza,
+  beauty: Flower2,
+  health: HeartPulse,
+  craft: Cog,
+};
+
 /** Shared cinematic opening: pinned full-screen footage plays independently of scrolling. */
-function CinematicHero({ name, label, place, video, poster, embedded = false, children }: { name: string; label: string; place: string; video: string; poster: string; embedded?: boolean; children: ReactNode }) {
+function CinematicHero({ name, label, place, video, poster, theme, embedded = false, children }: { name: string; label: string; place: string; video: string; poster: string; theme: PreviewTheme; embedded?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const Mark = HERO_MARKS[theme];
   const title = name.trim();
   // The longest word sets the size, so names never break mid-word on narrow phones.
   const longest = Math.max(1, ...title.split(/\s+/).map((w) => w.length));
@@ -105,7 +113,18 @@ function CinematicHero({ name, label, place, video, poster, embedded = false, ch
           <AlwaysOnVideo src={video} poster={poster} />
         </div>
         <div className="pv-cine-overlay absolute inset-0 -z-10" />
-        <div className="pv-media-copy w-full px-5 pt-24 pv-md:px-10 pv-lg:px-14">
+        <div aria-hidden="true" className={`pv-hero-art pv-hero-art-${theme}`}>
+          <div className="pv-hero-art-orbit pv-hero-art-orbit-one" />
+          <div className="pv-hero-art-orbit pv-hero-art-orbit-two" />
+          <div className="pv-hero-art-orb">
+            <span className="pv-hero-art-orb-glint" />
+            <Mark strokeWidth={1.15} className="pv-hero-art-mark" />
+          </div>
+          <span className="pv-hero-art-satellite pv-hero-art-satellite-one" />
+          <span className="pv-hero-art-satellite pv-hero-art-satellite-two" />
+          <span className="pv-hero-art-caption">Concept · {label.split(" · ")[0]}</span>
+        </div>
+        <div className="pv-media-copy relative z-10 w-full px-5 pt-24 pv-md:px-10 pv-lg:px-14">
           <p className="pv-hero-chip pv-drop mb-3 pv-md:mb-5">{label}</p>
           <h1 style={{ fontSize }} className="pv-drop max-w-5xl text-balance font-display font-medium leading-[0.96] tracking-[-0.045em]">{title}</h1>
           {children}
@@ -1460,7 +1479,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
         </div>
       ) : (<div key="home" className="pv-page-in">
       {/* HERO: video fissato a schermo intero, riprodotto indipendentemente dallo scroll */}
-      <CinematicHero name={data.n} label={`${data.c} · ${town}`} place={`${town}${now ? ` · ${now.getFullYear()}` : ""}`} video={heroVideo} poster={heroPoster} embedded={embedded}>
+      <CinematicHero name={data.n} label={`${data.c} · ${town}`} place={`${town}${now ? ` · ${now.getFullYear()}` : ""}`} video={heroVideo} poster={heroPoster} theme={theme} embedded={embedded}>
         <div className="pv-drop mt-5 max-w-xl text-base leading-relaxed text-preview-hero/90 pv-md:text-lg">{heroText}</div>
         {heroFacts}{heroActions}
       </CinematicHero>

@@ -28,6 +28,16 @@ describe("Preview mobile optimization", () => {
     expect(page).not.toContain("progress={scrollYProgress}");
   });
 
+  it("adds a decorative, sector-specific 3D hero accent with reduced-motion support", () => {
+    expect(page).toContain("const HERO_MARKS: Record<PreviewTheme, LucideIcon>");
+    expect(page).toContain("pv-hero-art-caption");
+    expect(page).toContain('theme={theme}');
+    expect(css).toContain(".pv-hero-art-orb");
+    expect(css).toContain(".pv-hero-art-orbit-one");
+    expect(css).toContain(".pv-mobile .pv-hero-art");
+    expect(css).toContain(".pv-hero-art, .pv-hero-art-satellite { animation: none; }");
+  });
+
   it("styles compact previews for touch and safe-area insets", () => {
     expect(css).toContain("@custom-variant pv-sm (&:where(.pv-sm-up, .pv-sm-up *))");
     expect(css).toContain("@custom-variant pv-md (&:where(.pv-md-up, .pv-md-up *))");

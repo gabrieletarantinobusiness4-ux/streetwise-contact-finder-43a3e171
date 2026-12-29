@@ -251,6 +251,117 @@
     linear-gradient(to bottom, color-mix(in oklab, var(--preview-shade) 58%, transparent), transparent 24%),
     linear-gradient(to top, color-mix(in oklab, var(--preview-shade) 88%, transparent), color-mix(in oklab, var(--preview-shade) 52%, transparent) 42%, transparent 78%);
 }
+.pv-hero-art {
+  --hero-art-a: color-mix(in oklab, var(--primary) 78%, white);
+  --hero-art-b: color-mix(in oklab, var(--accent) 76%, white);
+  position: absolute;
+  z-index: 1;
+  top: 19%;
+  right: clamp(1rem, 8cqw, 7rem);
+  width: clamp(9.5rem, 28cqw, 23rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  perspective: 900px;
+  animation: pv-hero-art-float 8s ease-in-out infinite;
+}
+.pv-hero-art-orb {
+  position: absolute;
+  inset: 19%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, white 42%, var(--hero-art-a));
+  border-radius: 42% 58% 55% 45% / 46% 42% 58% 54%;
+  background:
+    radial-gradient(ellipse at 30% 20%, color-mix(in oklab, white 62%, transparent), transparent 31%),
+    radial-gradient(ellipse at 70% 78%, color-mix(in oklab, var(--hero-art-b) 72%, transparent), transparent 43%),
+    linear-gradient(145deg, color-mix(in oklab, var(--hero-art-a) 78%, transparent), color-mix(in oklab, var(--preview-shade) 82%, transparent));
+  box-shadow:
+    inset 12px 12px 24px color-mix(in oklab, white 30%, transparent),
+    inset -18px -20px 36px color-mix(in oklab, var(--preview-shade) 34%, transparent),
+    0 28px 54px -24px color-mix(in oklab, var(--preview-shade) 72%, transparent);
+  transform: rotateY(-20deg) rotateX(12deg) rotateZ(-8deg);
+  transform-style: preserve-3d;
+}
+.pv-hero-art-orb-glint {
+  position: absolute;
+  top: 13%;
+  left: 21%;
+  width: 34%;
+  height: 15%;
+  border-radius: 50%;
+  background: color-mix(in oklab, white 72%, transparent);
+  filter: blur(10px);
+  transform: rotate(-34deg);
+}
+.pv-hero-art-mark {
+  width: 38%;
+  height: 38%;
+  color: color-mix(in oklab, white 86%, var(--hero-art-a));
+  filter: drop-shadow(0 5px 10px color-mix(in oklab, var(--preview-shade) 28%, transparent));
+  transform: translateZ(24px) rotateZ(8deg);
+}
+.pv-hero-art-orbit {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid color-mix(in oklab, white 48%, var(--hero-art-a));
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+.pv-hero-art-orbit-one { transform: rotateX(68deg) rotateZ(-28deg); }
+.pv-hero-art-orbit-two {
+  inset: 11% 2%;
+  border-color: color-mix(in oklab, var(--hero-art-b) 66%, transparent);
+  transform: rotateY(67deg) rotateZ(24deg);
+}
+.pv-hero-art-satellite {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, white 65%, var(--hero-art-b));
+  border-radius: 34%;
+  background: linear-gradient(145deg, white, var(--hero-art-b) 68%, var(--hero-art-a));
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--preview-shade) 42%, transparent);
+  animation: pv-hero-art-satellite 5s ease-in-out infinite;
+}
+.pv-hero-art-satellite-one { top: 14%; right: 12%; }
+.pv-hero-art-satellite-two {
+  bottom: 18%;
+  left: 7%;
+  width: 6%;
+  animation-delay: -2.5s;
+}
+.pv-hero-art-caption {
+  position: absolute;
+  right: -2%;
+  bottom: 9%;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid color-mix(in oklab, white 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--preview-shade) 48%, transparent);
+  color: color-mix(in oklab, white 92%, var(--hero-art-b));
+  font-size: clamp(0.52rem, 1.2cqw, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+}
+.pv-hero-art-beauty { --hero-art-a: oklch(0.76 0.12 155); --hero-art-b: oklch(0.86 0.09 78); }
+.pv-hero-art-health { --hero-art-a: oklch(0.72 0.13 205); --hero-art-b: oklch(0.84 0.08 165); }
+.pv-hero-art-craft { --hero-art-a: oklch(0.7 0.14 250); --hero-art-b: oklch(0.83 0.1 72); }
+@keyframes pv-hero-art-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-5deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(-1deg); }
+}
+@keyframes pv-hero-art-satellite {
+  0%, 100% { transform: translate3d(0, 0, 18px) rotate(0); }
+  50% { transform: translate3d(-5px, -8px, 18px) rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-hero-art, .pv-hero-art-satellite { animation: none; }
+}
 .pv-design-editorial .pv-editorial-menu { scroll-margin-top: 5rem; }
 .pv-design-editorial .pv-editorial-menu > div:nth-of-type(2) { border-color: var(--preview-line); }
 .pv-design-editorial .pv-editorial-menu img { background: var(--preview-mist); }
@@ -307,6 +418,16 @@ html:has(.pv-smooth) { scroll-behavior: smooth; }
 .pv-mobile .pv-kenburns { animation: none; }
 .pv-mobile .pv-carousel-stage { perspective: none; }
 .pv-mobile .pv-carousel-slide { transform: none !important; }
+.pv-mobile .pv-hero-art {
+  top: 18%;
+  right: 0.6rem;
+  width: clamp(9.5rem, 34cqw, 11.5rem);
+  animation: none;
+  opacity: 0.88;
+}
+.pv-mobile .pv-hero-art-orb { box-shadow: inset 8px 8px 18px color-mix(in oklab, white 26%, transparent), inset -12px -14px 24px color-mix(in oklab, var(--preview-shade) 30%, transparent), 0 18px 34px -20px color-mix(in oklab, var(--preview-shade) 68%, transparent); }
+.pv-mobile .pv-hero-art-caption { right: -1%; bottom: 7%; padding: 0.38rem 0.55rem; font-size: 0.52rem; backdrop-filter: none; }
+.pv-mobile .pv-hero-art-satellite { animation: none; }
 .pv-mobile .pv-quick-action, .pv-mobile .pv-menu-tab, .pv-mobile .pv-nav-icon,
 .pv-mobile .pv-sticky-actions :is(a, button), .pv-mobile .pv-chat-panel :is(a, button) { min-height: 2.75rem; min-width: 2.75rem; }
 /* Anteprima: testi ottimizzati per la lettura su telefono (anche nel riquadro 390px dello Studio). */
