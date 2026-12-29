@@ -63,6 +63,38 @@ describe('AI photo enhancement', () => {
     expect(upload).toHaveBeenCalledTimes(1);
   });
 
+  it('uses OpenRouter for image enhancement when a server key is configured', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'server-test-key');
+    const NativeBlob = globalThis.Blob;
+    class TestBlob extends NativeBlob {
+      override async arrayBuffer() {
+        return new Uint8Array([1, 2, 3]).buffer;
+      }
+    }
+    vi.stubGlobal('Blob', TestBlob);
+    const image = 'data:image/png;base64,d2VicA==';
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({
+      choices: [{ message: { content: '', images: [{ image_url: { url: image } }] } }],
+    })));
+    const upload = vi.fn(async (_path: string, _bytes: Uint8Array, _contentType: string) => {});
+
+    try {
+      const result = await enhanceSinglePhoto(validDataUri, business, {
+        storage: {
+          exists: async () => false,
+          upload,
+          signedUrl: async (path) => `https://cdn.example.com/${path}`,
+        },
+      });
+      expect(result.enhanced).toBe(true);
+      expect(upload.mock.calls[0]?.[0]).toMatch(/\.png$/);
+      expect(upload.mock.calls[0]?.[2]).toBe('image/png');
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('falls back to the original photo if AI enhancement fails', async () => {
     const result = await enhanceBusinessPhotos(['https://example.com/real.jpg'], business, {
       fetcher: (async () => new Response(new Uint8Array([1, 2, 3]), {

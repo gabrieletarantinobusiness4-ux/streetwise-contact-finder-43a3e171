@@ -12,7 +12,7 @@ import { ExportZipButton } from "@/components/ExportZipButton";
 import { VercelPublishButton } from "@/components/VercelPublishButton";
 import { StudioChat } from "@/components/StudioChat";
 import { crm, flushCrmLead, previewLink, type CrmLead } from "@/lib/crm-store";
-import { aiContentSchema, type AiContent } from "@/lib/ai-content";
+import { aiContentFingerprint, aiContentSchema, type AiContent } from "@/lib/ai-content";
 import { fileToPreviewPhoto, isPreviewPhoto, parseCustomization, PREVIEW_DESIGN_IDS, type PreviewCustomization, type PreviewDesignId } from "@/lib/preview-custom";
 import { applyStudioCustomization, type StudioEdit } from "@/lib/studio-chat";
 import { encodePreview, previewFromLead, THEME_COPY, themeFor, type PreviewData } from "@/lib/site-preview";
@@ -116,6 +116,15 @@ export function StudioEditor({ lead }: { lead: CrmLead }) {
       }
       setChatUndo({ ai, custom });
       commit(result.content, custom);
+      crm.update(lead.id, {
+        previewCheck: {
+          copy: true,
+          layout: lead.previewCheck?.layout ?? false,
+          checkedAt: new Date().toISOString(),
+          copyFingerprint: aiContentFingerprint(result.content),
+          ...(lead.previewCheck?.reason ? { reason: lead.previewCheck.reason } : {}),
+        },
+      });
       toast.success(result.summary);
     },
     onError: (error) => {

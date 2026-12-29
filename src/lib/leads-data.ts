@@ -81,6 +81,7 @@ export interface Lead {
     copy: boolean;
     layout: boolean;
     checkedAt: string;
+    copyFingerprint?: string;
     reason?: string;
   };
   vercel?: VercelPublication;

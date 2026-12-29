@@ -45,6 +45,19 @@ Configura solo lato server (mai nel codice browser):
 - `PIXABAY_API_KEY`: media stock di settore
 - `VERCEL_API_TOKEN`: pubblicazione opzionale dei siti esportati
 
+### Ridurre i crediti AI Lovable (chiave personale)
+
+Impostando `OPENROUTER_API_KEY` come **secret server** (mai con prefisso `VITE_`), generazione e revisione testi, chat Studio, coach vendite e miglioramento foto passano a OpenRouter e non consumano crediti AI Lovable. Senza la chiave, resta attivo il provider Lovable già configurato. Le risposte AI valide e le foto migliorate vengono salvate e riutilizzate; l’agente salta anche la revisione dei testi se non sono cambiati.
+
+Modelli predefiniti economici, modificabili con i rispettivi secret server:
+
+- `OPENROUTER_PREVIEW_MODEL`: `openai/gpt-4.1-mini` per testi e revisione
+- `OPENROUTER_STUDIO_MODEL`: opzionale, per la chat con immagini nello Studio
+- `OPENROUTER_COACH_MODEL`: `anthropic/claude-3.5-haiku` per il coach vendite
+- `OPENROUTER_IMAGE_MODEL`: `google/gemini-2.5-flash-image` per migliorare le foto
+
+OpenRouter richiede una propria chiave e un saldo/budget separato; controlla disponibilità e prezzo dei modelli nel tuo account. In caso di errore del provider selezionato l’app mostra il fallback previsto, senza passare silenziosamente a un modello a pagamento diverso.
+
 ## Regole di sicurezza e qualità
 
 - I link pubblici `/p/<token>` usano token casuali da 128 bit e vengono revocati automaticamente alla rimozione del lead dal CRM.

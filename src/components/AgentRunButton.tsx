@@ -11,8 +11,8 @@ import { prepareAgentEmailsFor } from "@/lib/agent.functions";
 import { generateSiteContent } from "@/lib/ai-content.functions";
 import { enhanceLeadPhotos } from "@/lib/photo-enhance.functions";
 import { reviewPreviewCopy } from "@/lib/preview-review.functions";
-import { agentWithoutWebsite, draftAllowed, normalizeProvinceName, previewTextProblem } from "@/lib/agent-run";
-import { aiContentSchema } from "@/lib/ai-content";
+import { agentWithoutWebsite, draftAllowed, normalizeProvinceName, previewCopyReviewReusable, previewTextProblem } from "@/lib/agent-run";
+import { aiContentFingerprint, aiContentSchema } from "@/lib/ai-content";
 import { provinceTowns, searchPlaces } from "@/lib/places.functions";
 import { checkDirectoryWebsite, searchDirectory } from "@/lib/directory.functions";
 import { mergeFound } from "@/lib/free-emails";
@@ -369,18 +369,21 @@ export function AgentRunButton({
       let copyOk = false;
       const written = aiContentSchema.safeParse(lead.aiContent);
       if (written.success) {
-        setRun({ task: "previews", phase: `Correggo testi: ${lead.name}`, done: i, total: batch.length });
-        try {
-          const reviewed = await reviewCopy({ data: { leadId: lead.id, content: written.data } });
-          if (reviewed.content && !reviewed.error) {
-            if (JSON.stringify(reviewed.content) !== JSON.stringify(written.data)) fixedCopies++;
-            lead = { ...lead, aiContent: reviewed.content };
-            crm.update(lead.id, { aiContent: reviewed.content });
-            await flushCrmLead(lead.id);
-            copyOk = true;
+        copyOk = previewCopyReviewReusable(lead.previewCheck, written.data);
+        if (!copyOk) {
+          setRun({ task: "previews", phase: `Correggo testi: ${lead.name}`, done: i, total: batch.length });
+          try {
+            const reviewed = await reviewCopy({ data: { leadId: lead.id, content: written.data } });
+            if (reviewed.content && !reviewed.error) {
+              if (JSON.stringify(reviewed.content) !== JSON.stringify(written.data)) fixedCopies++;
+              lead = { ...lead, aiContent: reviewed.content };
+              crm.update(lead.id, { aiContent: reviewed.content });
+              await flushCrmLead(lead.id);
+              copyOk = true;
+            }
+          } catch (error) {
+            console.error("agent copy review", error);
           }
-        } catch (error) {
-          console.error("agent copy review", error);
         }
       }
       if (!copyOk) copyIssues++;
@@ -443,10 +446,14 @@ export function AgentRunButton({
       }
       if (!layout.ok) layoutIssues++;
 
+      const finalContent = aiContentSchema.safeParse(lead.aiContent);
       const previewCheck = {
         copy: copyOk,
         layout: layout.ok,
         checkedAt: new Date().toISOString(),
+        ...(copyOk && finalContent.success
+          ? { copyFingerprint: aiContentFingerprint(finalContent.data) }
+          : {}),
         ...(layout.reason ? { reason: layout.reason } : {}),
       };
       crm.update(lead.id, { previewCheck });

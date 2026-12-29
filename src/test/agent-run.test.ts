@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { draftAllowed, normalizeProvinceName, previewTextProblem, prioritizeTowns } from "@/lib/agent-run";
+import { aiContentFingerprint, type AiContent } from "@/lib/ai-content";
+import { draftAllowed, normalizeProvinceName, previewCopyReviewReusable, previewTextProblem, prioritizeTowns } from "@/lib/agent-run";
 
 const lead = { emails: ["info@pizzeriadamario.it"], website: null };
 
@@ -24,6 +25,25 @@ describe("agent run: draft only after both preview checks", () => {
     expect(
       draftAllowed({ ...lead, website: "https://pizzeriadamario.it" }, { copy: true, layout: true }),
     ).toBe(false);
+  });
+});
+
+describe("preview copy review reuse", () => {
+  it("reuses an unchanged successful review and rejects stale or legacy checks", () => {
+    const content: AiContent = {
+      tagline: "Servizi chiari", story: "Una storia breve.", services: ["Uno", "Due", "Tre"],
+      menuTitle: "Servizi", menu: [{ title: "Prima", items: [{ name: "Voce", desc: "Descrizione", price: "Su richiesta" }] }, { title: "Dopo", items: [{ name: "Voce", desc: "Descrizione", price: "Su richiesta" }] }],
+      timeline: [{ title: "Uno", text: "Passo uno" }, { title: "Due", text: "Passo due" }, { title: "Tre", text: "Passo tre" }],
+      faq: [{ q: "Domanda uno?", a: "Risposta." }, { q: "Domanda due?", a: "Risposta." }, { q: "Domanda tre?", a: "Risposta." }],
+    };
+    const fingerprint = aiContentFingerprint(content);
+    expect(previewCopyReviewReusable({ copy: true, copyFingerprint: fingerprint }, content)).toBe(true);
+    expect(previewCopyReviewReusable(
+      { copy: true, copyFingerprint: fingerprint },
+      { ...content, tagline: "Testo modificato" },
+    )).toBe(false);
+    expect(previewCopyReviewReusable({ copy: true }, content)).toBe(false);
+    expect(previewCopyReviewReusable({ copy: false, copyFingerprint: fingerprint }, content)).toBe(false);
   });
 });
 

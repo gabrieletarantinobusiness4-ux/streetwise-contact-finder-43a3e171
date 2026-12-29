@@ -23,6 +23,17 @@ export const reviewedAiContentSchema = z.object({
 });
 export type ReviewedAiContent = z.infer<typeof reviewedAiContentSchema>;
 
+/** Stable compact fingerprint for reusing an editorial review of unchanged copy. */
+export function aiContentFingerprint(content: AiContent): string {
+  const value = JSON.stringify(content);
+  let hash = 0xcbf29ce484222325n;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= BigInt(value.charCodeAt(index));
+    hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+  }
+  return hash.toString(16).padStart(16, "0");
+}
+
 /** Copy budget for a 390px phone screen. Enforced on every newly generated/edited text; Zod stays
  *  more permissive so previews saved before these limits still decode. */
 export const MOBILE_COPY_LIMITS = {

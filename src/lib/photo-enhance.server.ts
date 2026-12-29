@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { editImage } from '@lovable.dev/ai-gateway';
+import { hasOpenRouterKey, openRouterImageEdit } from './openrouter.server';
 
 const BUCKET = 'stock-media';
 const DIR = 'enhanced';
@@ -96,35 +97,51 @@ export async function enhanceSinglePhoto(
     .update(`${source}|${business.name}|${business.category}`)
     .digest('hex')
     .slice(0, 20);
-  const filename = `${hash}.webp`;
-  const path = `${DIR}/${filename}`;
 
   try {
-    if (await storage.exists(filename)) {
-      return { url: await storage.signedUrl(path), enhanced: true };
+    for (const extension of ['webp', 'png', 'jpeg']) {
+      const filename = `${hash}.${extension}`;
+      if (await storage.exists(filename)) {
+        return { url: await storage.signedUrl(`${DIR}/${filename}`), enhanced: true };
+      }
     }
     const blob = await sourceToBlob(source, fetcher);
-    const response = await editor({
-      model: 'openai/gpt-image-2',
-      image: blob,
-      prompt: buildEnhancePrompt(business),
-      output_format: 'webp',
-      quality: 'medium',
-      size: 'auto',
-    });
-    const first = response.data?.[0];
     let bytes: Uint8Array;
-    if (first?.b64_json) {
-      bytes = Buffer.from(first.b64_json, 'base64');
-    } else if (first?.url && isSafePhotoUrl(first.url)) {
-      const dl = await fetcher(first.url, { signal: AbortSignal.timeout(15_000) });
-      if (!dl.ok) throw new Error(`Download risultato AI fallito (${dl.status})`);
-      bytes = new Uint8Array(await dl.arrayBuffer());
+    let contentType = 'image/webp';
+    if (!deps.editor && hasOpenRouterKey()) {
+      const image = await openRouterImageEdit({
+        model: process.env["OPENROUTER_IMAGE_MODEL"] || "google/gemini-2.5-flash-image",
+        image: blob,
+        prompt: buildEnhancePrompt(business),
+      });
+      const data = /^data:image\/(png|jpeg|webp);base64,([a-z0-9+/=]+)$/i.exec(image);
+      if (!data?.[2]) throw new Error('Immagine OpenRouter non valida.');
+      contentType = `image/${data[1]!.toLowerCase()}`;
+      bytes = Buffer.from(data[2], 'base64');
     } else {
-      throw new Error('Nessuna immagine restituita dall’AI.');
+      const response = await editor({
+        model: 'openai/gpt-image-2',
+        image: blob,
+        prompt: buildEnhancePrompt(business),
+        output_format: 'webp',
+        quality: 'medium',
+        size: 'auto',
+      });
+      const first = response.data?.[0];
+      if (first?.b64_json) {
+        bytes = Buffer.from(first.b64_json, 'base64');
+      } else if (first?.url && isSafePhotoUrl(first.url)) {
+        const dl = await fetcher(first.url, { signal: AbortSignal.timeout(15_000) });
+        if (!dl.ok) throw new Error(`Download risultato AI fallito (${dl.status})`);
+        bytes = new Uint8Array(await dl.arrayBuffer());
+      } else {
+        throw new Error('Nessuna immagine restituita dall’AI.');
+      }
     }
     if (!bytes.byteLength) throw new Error('Immagine AI vuota.');
-    await storage.upload(path, bytes, 'image/webp');
+    const extension = contentType === 'image/png' ? 'png' : contentType === 'image/jpeg' ? 'jpeg' : 'webp';
+    const path = `${DIR}/${hash}.${extension}`;
+    await storage.upload(path, bytes, contentType);
     return { url: await storage.signedUrl(path), enhanced: true };
   } catch (error) {
     console.error('AI photo enhance failed', error);

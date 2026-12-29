@@ -1,3 +1,5 @@
+import { aiContentFingerprint, type AiContent } from "./ai-content";
+
 // Rules of the "Avvia agenti" run: a first-contact draft is proposed only for a lead whose
 // preview passed BOTH checks (texts reviewed, page rendering fine), so the emailed link is never
 // a page with unreviewed copy, leftover template text or a broken layout.
@@ -7,6 +9,13 @@ export interface PreviewChecks {
   copy: boolean;
   /** The public preview loads, fits phone and desktop and shows no leftover or broken content. */
   layout: boolean;
+}
+
+export function previewCopyReviewReusable(
+  check: { copy: boolean; copyFingerprint?: string | undefined } | undefined,
+  content: AiContent,
+): boolean {
+  return check?.copy === true && check.copyFingerprint === aiContentFingerprint(content);
 }
 
 export function draftAllowed(
