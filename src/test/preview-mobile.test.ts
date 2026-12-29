@@ -38,6 +38,13 @@ describe("Preview mobile optimization", () => {
     expect(css).toContain(".pv-hero-art, .pv-hero-art-satellite { animation: none; }");
   });
 
+  it("lifts exposure and softens the dark overlay for craft hero footage", () => {
+    expect(page).toContain("pv-hero-theme-${theme}");
+    expect(css).toContain(".pv-hero-theme-craft .pv-always-video { filter: brightness(1.16)");
+    expect(css).toContain(".pv-hero-theme-craft .pv-cine-overlay");
+    expect(css).toContain("var(--preview-shade) 70%, transparent");
+  });
+
   it("styles compact previews for touch and safe-area insets", () => {
     expect(css).toContain("@custom-variant pv-sm (&:where(.pv-sm-up, .pv-sm-up *))");
     expect(css).toContain("@custom-variant pv-md (&:where(.pv-md-up, .pv-md-up *))");

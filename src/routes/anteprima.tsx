@@ -107,7 +107,7 @@ function CinematicHero({ name, label, place, video, poster, theme, embedded = fa
   const fontSize = `clamp(1.75rem, min(${title.length > 24 ? 10 : 13}cqw, ${(145 / longest).toFixed(1)}cqw), ${title.length > 24 ? "5rem" : "6.75rem"})`;
   const explore = () => ref.current?.nextElementSibling?.scrollIntoView({ behavior: "smooth" });
   return (
-    <section ref={ref} data-pv-hero className={`relative text-preview-hero ${embedded ? "h-[calc(var(--pv-viewport-h,42rem)*1.9)]" : "h-[190svh]"}`}>
+    <section ref={ref} data-pv-hero className={`pv-hero-theme-${theme} relative text-preview-hero ${embedded ? "h-[calc(var(--pv-viewport-h,42rem)*1.9)]" : "h-[190svh]"}`}>
       <div className={`sticky top-0 isolate flex flex-col justify-end overflow-hidden bg-preview-shade ${embedded ? "min-h-[var(--pv-viewport-h,42rem)]" : "min-h-[100svh]"}`}>
         <div className="absolute inset-0 -z-10">
           <AlwaysOnVideo src={video} poster={poster} />
