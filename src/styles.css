@@ -210,7 +210,13 @@
 .pv-glass { border: 1px solid var(--pv-line, color-mix(in oklab, var(--foreground) 12%, transparent)); background: var(--card); box-shadow: none; }
 .pv-glass-bg {
   background-color: var(--background);
-  background-image: none;
+  background-image:
+    radial-gradient(ellipse 34rem 28rem at 4% 9%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 72%),
+    radial-gradient(ellipse 30rem 34rem at 96% 34%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
+    radial-gradient(ellipse 32rem 28rem at 8% 82%, color-mix(in oklab, var(--primary) 6%, transparent), transparent 72%),
+    linear-gradient(color-mix(in oklab, var(--foreground) 2%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 2%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, auto, 48px 48px, 48px 48px;
   font-family: var(--font-sans);
   scrollbar-color: color-mix(in oklab, var(--foreground) 24%, transparent) var(--background);
   scrollbar-width: thin;
@@ -221,6 +227,27 @@
   --pv-line-soft: color-mix(in oklab, var(--foreground) 7%, transparent);
   --pv-elev: 0 1px 2px color-mix(in oklab, var(--preview-shade) 6%, transparent);
   --pv-elev-lg: 0 12px 32px -18px color-mix(in oklab, var(--preview-shade) 24%, transparent);
+}
+.pv-design-split {
+  background-image:
+    radial-gradient(ellipse 38rem 32rem at 0% 16%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 72%),
+    radial-gradient(ellipse 34rem 30rem at 100% 56%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 72%),
+    repeating-linear-gradient(135deg, color-mix(in oklab, var(--foreground) 1.5%, transparent) 0 1px, transparent 1px 14px);
+}
+.pv-design-editorial {
+  background-image:
+    radial-gradient(ellipse 34rem 26rem at 100% 12%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 74%),
+    radial-gradient(ellipse 38rem 32rem at 0% 62%, color-mix(in oklab, var(--primary) 6%, transparent), transparent 74%),
+    linear-gradient(color-mix(in oklab, var(--primary) 4%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 100% 7rem;
+}
+.pv-design-poster {
+  background-image:
+    radial-gradient(ellipse 32rem 30rem at 92% 12%, color-mix(in oklab, var(--accent) 15%, transparent), transparent 72%),
+    radial-gradient(ellipse 30rem 34rem at 2% 55%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 72%),
+    linear-gradient(color-mix(in oklab, var(--foreground) 2.5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 2.5%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
 }
 .pv-media-overlay { background-image: var(--preview-media-overlay); }
 .pv-media-copy h1, .pv-media-copy :is(p, span.block):not(.pv-hero-chip) { text-shadow: var(--preview-media-text-shadow); }
@@ -239,7 +266,7 @@
   --preview-mist: oklch(0.945 0.015 80);
   --preview-silver: oklch(0.915 0.012 80);
   --preview-line: oklch(0.84 0.015 80);
-  background: var(--preview-paper);
+  background-color: var(--preview-paper);
 }
 .pv-editorial-overlay {
   background:
@@ -468,6 +495,18 @@ html:has(.pv-smooth) { scroll-behavior: smooth; }
 .pv-glass-bg :where(a, button) { -webkit-tap-highlight-color: transparent; }
 .pv-glass-bg .pv-price { font-variant-numeric: tabular-nums; }
 .pv-glass-bg .pv-prose { max-width: 65ch; }
+.pv-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.pv-eyebrow::before {
+  width: 1.25rem;
+  height: 2px;
+  flex: none;
+  background: color-mix(in oklab, var(--primary) 72%, var(--accent));
+  content: "";
+}
 
 /* ------------------------------- */
 /* Editorial preview system: restrained surfaces, typography and spacing. */
