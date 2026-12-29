@@ -41,6 +41,7 @@ export async function writeContent(d: { name: string; category: string; city: st
   if (hasOpenRouterKey()) {
     const output = await openRouterText({
       model: process.env["OPENROUTER_PREVIEW_MODEL"] || "openai/gpt-4.1-mini",
+      maxTokens: 2200,
       messages: [{ role: "system", content: instructions }, { role: "user", content: input }],
       jsonSchema: { name: "site_content", schema: AI_CONTENT_JSON_SCHEMA },
     });
@@ -76,6 +77,7 @@ Mantieni un italiano naturale e conciso, coerente col settore e con la città. C
   if (hasOpenRouterKey()) {
     const output = await openRouterText({
       model: process.env["OPENROUTER_PREVIEW_MODEL"] || "openai/gpt-4.1-mini",
+      maxTokens: 2400,
       messages: [{ role: "system", content: instructions }, { role: "user", content: payload }],
       jsonSchema: { name: "reviewed_site_content", schema: REVIEWED_AI_CONTENT_JSON_SCHEMA },
     });

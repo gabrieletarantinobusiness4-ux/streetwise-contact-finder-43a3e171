@@ -35,6 +35,8 @@ type OpenRouterChatMessage = NonNullable<
   NonNullable<OpenRouterResponse["choices"]>[number]["message"]
 >;
 
+export const OPENROUTER_MAX_OUTPUT_TOKENS = 2400;
+
 export function hasOpenRouterKey(): boolean {
   return !!process.env["OPENROUTER_API_KEY"]?.trim();
 }
@@ -42,6 +44,13 @@ export function hasOpenRouterKey(): boolean {
 async function complete(options: OpenRouterOptions): Promise<OpenRouterChatMessage> {
   const key = process.env["OPENROUTER_API_KEY"]?.trim();
   if (!key) throw new Error("OPENROUTER_API_KEY non configurata.");
+  const maxTokens = Math.max(
+    1,
+    Math.min(
+      OPENROUTER_MAX_OUTPUT_TOKENS,
+      Math.floor(options.maxTokens ?? OPENROUTER_MAX_OUTPUT_TOKENS),
+    ),
+  );
 
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -53,6 +62,7 @@ async function complete(options: OpenRouterOptions): Promise<OpenRouterChatMessa
     body: JSON.stringify({
       model: options.model,
       messages: options.messages,
+      max_tokens: maxTokens,
       ...(options.jsonSchema
         ? {
             response_format: {
@@ -61,7 +71,6 @@ async function complete(options: OpenRouterOptions): Promise<OpenRouterChatMessa
             },
           }
         : {}),
-      ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
       ...(options.modalities ? { modalities: options.modalities } : {}),
     }),
     signal: AbortSignal.timeout(90_000),
@@ -95,6 +104,7 @@ export async function openRouterImageEdit(input: {
   const imageData = Buffer.from(await input.image.arrayBuffer()).toString("base64");
   const message = await complete({
     model: input.model,
+    maxTokens: 2048,
     modalities: ["image", "text"],
     messages: [
       {

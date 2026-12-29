@@ -48,6 +48,7 @@ export async function editPreviewWithChat(data: EditInput): Promise<StudioEdit> 
     ];
     const output = await openRouterText({
       model: process.env["OPENROUTER_STUDIO_MODEL"] || process.env["OPENROUTER_PREVIEW_MODEL"] || "openai/gpt-4.1-mini",
+      maxTokens: 2400,
       messages: [{ role: "system", content: INSTRUCTIONS }, { role: "user", content }],
       jsonSchema: { name: "studio_preview_edit", schema: STUDIO_EDIT_JSON_SCHEMA },
     });

@@ -47,7 +47,7 @@ Configura solo lato server (mai nel codice browser):
 
 ### Ridurre i crediti AI Lovable (chiave personale)
 
-Impostando `OPENROUTER_API_KEY` come **secret server** (mai con prefisso `VITE_`), generazione e revisione testi, chat Studio, coach vendite e miglioramento foto passano a OpenRouter e non consumano crediti AI Lovable. Senza la chiave, resta attivo il provider Lovable già configurato. Le risposte AI valide e le foto migliorate vengono salvate e riutilizzate; l’agente salta anche la revisione dei testi se non sono cambiati.
+Impostando `OPENROUTER_API_KEY` come **secret server** (mai con prefisso `VITE_`), generazione e revisione testi, chat Studio, coach vendite e miglioramento foto passano a OpenRouter e non consumano crediti AI Lovable. Ogni richiesta OpenRouter imposta un tetto al numero di token generati: 2.200 per nuovi testi, 2.400 per revisioni e chat, 800 per il coach e 2.048 per immagini; il limite assoluto è 2.400 token per richiesta. Senza la chiave, resta attivo il provider Lovable già configurato. Le risposte AI valide e le foto migliorate vengono salvate e riutilizzate; l’agente salta anche la revisione dei testi se non sono cambiati.
 
 Modelli predefiniti economici, modificabili con i rispettivi secret server:
 
