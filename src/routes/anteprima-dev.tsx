@@ -74,7 +74,7 @@ function DevPreview() {
   if (search.embedded) {
     return (
       <div className="min-h-screen bg-muted/50 p-3">
-        <div className="relative mx-auto h-[720px] max-w-[390px] overflow-y-auto overscroll-contain rounded-[1.5rem] border bg-background shadow-card">
+        <div className="relative mx-auto h-[720px] max-w-[390px] overflow-y-auto overscroll-contain scroll-pt-20 rounded-[1.5rem] border bg-background shadow-card">
           <PreviewPage encoded={encoded} embedded />
         </div>
       </div>

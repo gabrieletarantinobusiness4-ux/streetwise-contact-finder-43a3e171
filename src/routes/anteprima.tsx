@@ -125,11 +125,11 @@ function CinematicHero({ name, label, place, video, poster, theme, embedded = fa
           <span className="pv-hero-art-caption">Concept · {label.split(" · ")[0]}</span>
         </div>
         <div className="pv-media-copy relative z-10 w-full px-5 pt-24 pv-md:px-10 pv-lg:px-14">
-          <p className="pv-hero-chip pv-drop mb-3 pv-md:mb-5">{label}</p>
+          <p className="pv-hero-chip pv-drop mb-6 pv-md:mb-5">{label}</p>
           <h1 style={{ fontSize }} className="pv-drop max-w-5xl text-balance font-display font-medium leading-[0.96] tracking-[-0.045em]">{title}</h1>
           {children}
         </div>
-        <div className="mt-8 flex items-center justify-between gap-6 px-5 pb-[calc(6.25rem+env(safe-area-inset-bottom))] text-[0.68rem] font-medium uppercase tracking-[0.18em] text-preview-hero/80 pv-md:mt-14 pv-md:px-10 pv-md:pb-6 pv-lg:px-14">
+        <div className="mt-8 flex items-center justify-between gap-6 px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] text-[0.68rem] font-medium uppercase tracking-[0.18em] text-preview-hero/80 pv-md:mt-14 pv-md:px-10 pv-md:pb-6 pv-lg:px-14">
           <button type="button" onClick={explore} className="inline-flex min-h-11 items-center gap-3 uppercase tracking-[0.18em] transition-colors hover:text-preview-hero"><span aria-hidden="true" className="h-px w-8 bg-preview-hero/60" />Scorri per esplorare</button>
           <span className="hidden pr-20 pv-md:block">{place}</span>
         </div>
@@ -919,7 +919,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
   const flow = sector.flow;
   const fieldClass = "h-11 w-full rounded-lg border border-foreground/15 bg-background px-3.5 text-sm text-foreground outline-hidden transition placeholder:text-muted-foreground/75 focus:border-primary focus:ring-2 focus:ring-primary/20";
   const info = (b: InfoBlock) => (
-    <section id={b.id} aria-label={b.eyebrow} className={`scroll-mt-28 px-5 py-20 pv-md:py-28 ${b.look === "cards" ? "pv-band" : ""}`}>
+    <section id={b.id} aria-label={b.eyebrow} className={`scroll-mt-32 px-5 py-20 pv-md:py-28 ${b.look === "cards" ? "pv-band" : ""}`}>
       <div className={`mx-auto max-w-6xl ${b.look === "rows" || b.look === "steps" ? "grid gap-10 pv-md:grid-cols-[0.78fr_1.22fr] pv-md:gap-16" : ""}`}>
         <div className={b.look === "rows" || b.look === "steps" ? "pv-md:sticky pv-md:top-28 pv-md:self-start" : "max-w-2xl"}>
           <SectionHead eyebrow={b.eyebrow} title={fill(b.title)} text={b.text ? fill(b.text) : undefined} />
@@ -987,7 +987,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
     story: (<>
-      <section id="storia" className="scroll-mt-28 mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 pv-md:grid-cols-[1.05fr_0.95fr] pv-md:gap-20 pv-md:py-32">
+      <section id="storia" className="scroll-mt-32 mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 pv-md:grid-cols-[1.05fr_0.95fr] pv-md:gap-20 pv-md:py-32">
         <div>
           <SectionHead eyebrow={ttl("story", 0, "Chi siamo")} title={<>{data.n} a {town}</>} />
           <p className="pv-prose mt-5 text-base leading-[1.65] text-muted-foreground pv-md:text-lg">{ai ? extra.story : summary ?? extra.story}</p>
@@ -1013,7 +1013,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
     </>),
     carousel: (<>
       {gallery.length > 1 && (
-        <section id="studio" className="pv-band scroll-mt-28 overflow-hidden py-20 text-foreground pv-md:py-28">
+        <section id="studio" className="pv-band scroll-mt-32 overflow-hidden py-20 text-foreground pv-md:py-28">
           <div className="px-5"><SectionHead center eyebrow={ttl("carousel", 0, sector.place)} title={ttl("carousel", 1, "Guarda dove ti aspettiamo")} text="Trascina o usa le frecce: tocca la foto centrale per ingrandirla." /></div>
           <StudioCarousel slides={slides} onOpen={(i) => openLightbox(gallery, i % gallery.length, data.n)} />
           {plan && data.ig && <p className="mt-8 text-center"><Button asChild variant="secondary" className="pv-cta"><a href={data.ig} target="_blank" rel="noreferrer"><Instagram strokeWidth={1.75} />Altre foto su Instagram</a></Button></p>}
@@ -1046,7 +1046,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       {/* END LOST REVENUE PITCH */}
     </>),
     services: (<>
-      <section id="servizi" className="scroll-mt-28 px-5 py-20 pv-md:py-32">
+      <section id="servizi" className="scroll-mt-32 px-5 py-20 pv-md:py-32">
         <div className="mx-auto grid max-w-6xl gap-10 pv-md:grid-cols-[0.78fr_1.22fr] pv-md:gap-16">
           <div className="pv-md:sticky pv-md:top-28 pv-md:self-start">
             <SectionHead eyebrow="Servizi" title={sector.head} text="Scegli quello che ti serve e scrivici: ti rispondiamo direttamente." />
@@ -1104,7 +1104,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
     menu: (<>
-      <section id="menu" className={`scroll-mt-28 mx-auto px-5 py-16 pv-md:py-28 ${design.id === "editorial" ? "pv-editorial-menu max-w-6xl" : "max-w-4xl"}`}>
+      <section id="menu" className={`scroll-mt-32 mx-auto px-5 py-16 pv-md:py-28 ${design.id === "editorial" ? "pv-editorial-menu max-w-6xl" : "max-w-4xl"}`}>
         <Reveal>
           <SectionHead center eyebrow={extra.menuTitle} title={`Scopri ${extra.menuTitle.toLowerCase()} di ${data.n}`} text={ai ? "Prezzi indicativi: li confermiamo insieme." : "Esempio: il listino definitivo lo inseriamo insieme."} />
           {plan?.menuNote && <p className="mt-3 text-center text-xs text-muted-foreground">{plan.menuNote}</p>}
@@ -1172,14 +1172,14 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
     mosaic: (<>
-      <section aria-label="Galleria" id={galleryId === "mosaic" ? "studio" : undefined} className="scroll-mt-28 mx-auto max-w-6xl px-5 py-20 pv-md:py-28">
+      <section aria-label="Galleria" id={galleryId === "mosaic" ? "studio" : undefined} className="scroll-mt-32 mx-auto max-w-6xl px-5 py-20 pv-md:py-28">
         <div className="mb-10"><SectionHead center eyebrow={ttl("mosaic", 0, "Galleria")} title={ttl("mosaic", 1, "Uno sguardo da vicino")} text="Tocca una foto per ingrandirla." /></div>
         <Mosaic photos={gallery} onOpen={(i) => openLightbox(gallery, i, data.n)} />
       </section>
     </>),
     hours: (<>
       {data.h?.length ? (
-        <section id="orari" className="scroll-mt-28 mx-auto max-w-3xl px-5 py-20 pv-md:py-28">
+        <section id="orari" className="scroll-mt-32 mx-auto max-w-3xl px-5 py-20 pv-md:py-28">
           <SectionHead center eyebrow="Orari" title="Quando trovarci" />
           {week.length > 0 && selectedDay && weekKnown ? (
             <div className="pv-card mt-10 overflow-hidden">
@@ -1256,7 +1256,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
     contacts: (<>
-      <section id="contatti" className="pv-band scroll-mt-28 px-5 py-20 pv-md:py-28">
+      <section id="contatti" className="pv-band scroll-mt-32 px-5 py-20 pv-md:py-28">
         <div className="mx-auto grid max-w-6xl gap-12 pv-md:grid-cols-[1.05fr_0.95fr] pv-md:gap-16">
           <div>
             <SectionHead eyebrow={ttl("contacts", 0, "Contatti")} title={ttl("contacts", 1, `${sector.callFirst ? "Chiama" : "Vieni da"} {n}`)} />
@@ -1360,10 +1360,10 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
     <PreviewScrollContainer.Provider value={embedded ? scrollContainer : undefined}>
     <div ref={(node) => { rootRef.current = node; if (embedded) scrollContainer.current = node?.parentElement ?? null; }} className={`pv-glass-bg pv-design-${design.id} pv-font-${design.font} pv-smooth overflow-x-clip bg-background pb-[calc(8.5rem+env(safe-area-inset-bottom))] text-foreground pv-md:pb-0 ${responsiveClasses} ${embedded ? "studio-preview relative min-h-full" : "min-h-screen"}`} style={design.palette as CSSProperties}
 >
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5">
         <motion.div className="h-full origin-left bg-primary" style={{ scaleX: pageProgress }} />
       </div>
-      <header className={`pv-header fixed inset-x-0 top-0 z-30 border-b transition-colors duration-300 ${overHero ? "border-transparent bg-transparent text-preview-hero" : "border-foreground/10 bg-background/95 text-foreground backdrop-blur-sm"}`}>
+      <header className={`pv-header fixed inset-x-0 top-0 z-40 border-b backdrop-blur-md transition-colors duration-300 ${overHero ? "border-white/10 bg-[#1b241d]/95 text-white" : "border-foreground/10 bg-background/95 text-foreground"}`}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3 pv-md:px-10 pv-lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] pv-lg:px-14 pv-lg:py-4">
           <button type="button" onClick={() => jump()} className="min-h-11 min-w-0 text-left">
             <span className="block truncate text-[0.72rem] font-semibold uppercase tracking-[0.16em] pv-md:text-xs">{data.n}</span>
@@ -1451,7 +1451,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
           </section>
           <div className="mx-auto max-w-4xl px-5 py-16 pv-md:py-24">
             {tabs.map((t, ti) => (
-              <section key={`${ti}-${t}`} id={`m-${ti}`} className="mb-16 scroll-mt-28">
+              <section key={`${ti}-${t}`} id={`m-${ti}`} className="mb-16 scroll-mt-32">
                 <Reveal from="left"><h2 className="flex items-center gap-4 font-display text-2xl font-bold tracking-tight pv-md:text-4xl">{t}<span className="h-px flex-1 bg-gradient-to-r from-primary to-transparent" /></h2></Reveal>
                 <div className="mt-6 grid gap-4 pv-md:grid-cols-2">
                   {(extra.menu[t] ?? []).map((it, i) => {

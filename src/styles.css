@@ -248,14 +248,14 @@
 }
 .pv-cine-overlay {
   background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--preview-shade) 58%, transparent), transparent 24%),
-    linear-gradient(to top, color-mix(in oklab, var(--preview-shade) 88%, transparent), color-mix(in oklab, var(--preview-shade) 52%, transparent) 42%, transparent 78%);
+    linear-gradient(to bottom, color-mix(in oklab, var(--preview-shade) 72%, transparent), transparent 28%),
+    linear-gradient(to top, color-mix(in oklab, var(--preview-shade) 94%, transparent), color-mix(in oklab, var(--preview-shade) 64%, transparent) 44%, transparent 80%);
 }
 .pv-hero-theme-craft .pv-always-video { filter: brightness(1.16) contrast(1.04) saturate(1.08); }
 .pv-hero-theme-craft .pv-cine-overlay {
   background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--preview-shade) 38%, transparent), transparent 24%),
-    linear-gradient(to top, color-mix(in oklab, var(--preview-shade) 70%, transparent), color-mix(in oklab, var(--preview-shade) 40%, transparent) 42%, transparent 78%);
+    linear-gradient(to bottom, color-mix(in oklab, var(--preview-shade) 58%, transparent), transparent 28%),
+    linear-gradient(to top, color-mix(in oklab, var(--preview-shade) 88%, transparent), color-mix(in oklab, var(--preview-shade) 58%, transparent) 44%, transparent 80%);
 }
 .pv-hero-art {
   --hero-art-a: color-mix(in oklab, var(--primary) 78%, white);
