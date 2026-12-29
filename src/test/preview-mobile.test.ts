@@ -21,9 +21,13 @@ describe("Preview mobile optimization", () => {
     expect(page).toContain("78cqw");
   });
 
-  it("plays the hero video independently of scroll progress", () => {
+  it("keeps the hero video looping and non-interactive, independently of scroll progress", () => {
     expect(page).toContain("autoPlay muted loop playsInline");
     expect(page).toContain("<AlwaysOnVideo src={video} poster={poster} />");
+    expect(page).toContain("controls={false}");
+    expect(page).toContain("disablePictureInPicture disableRemotePlayback");
+    expect(page).toContain("pointer-events-none");
+    expect(page).toContain("if (!v.error && v.paused) void v.play()");
     expect(page).not.toContain("SCRUB_SECONDS");
     expect(page).not.toContain("progress={scrollYProgress}");
   });
