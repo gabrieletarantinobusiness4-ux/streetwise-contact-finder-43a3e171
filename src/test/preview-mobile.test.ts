@@ -49,6 +49,15 @@ describe("Preview mobile optimization", () => {
     expect(css).toContain("var(--preview-shade) 70%, transparent");
   });
 
+  it("gives the preview body richer service, story, menu, review and FAQ treatments", () => {
+    for (const hook of ["pv-story-figure", "pv-service-item", "pv-perk-card", "pv-menu-item", "pv-review-card", "pv-faq-row"]) {
+      expect(page).toContain(hook);
+      expect(css).toContain(`.${hook}`);
+    }
+    expect(css).toContain(".pv-mobile .pv-service-item");
+    expect(css).not.toContain("@media (max-width: 640px)");
+  });
+
   it("styles compact previews for touch and safe-area insets", () => {
     expect(css).toContain("@custom-variant pv-sm (&:where(.pv-sm-up, .pv-sm-up *))");
     expect(css).toContain("@custom-variant pv-md (&:where(.pv-md-up, .pv-md-up *))");

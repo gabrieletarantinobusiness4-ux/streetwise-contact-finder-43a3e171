@@ -715,3 +715,154 @@ html:has(.pv-smooth) { scroll-behavior: smooth; }
   .pv-fade-in, .pv-sheet-up, .pv-lightbox-img, .pv-tray, .pv-typing-dot { animation: none; opacity: 1; transform: none; }
   .pv-mobile .pv-chat-launcher { transition: none; }
 }
+
+/* Richer page body: visual rhythm and depth beyond the cinematic hero. */
+.pv-scroll-statement {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.5rem, 5cqw, 3.5rem);
+  border: 1px solid color-mix(in oklab, var(--primary) 18%, var(--pv-line));
+  border-radius: calc(var(--radius) * 1.25);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 48%),
+    linear-gradient(145deg, color-mix(in oklab, var(--card) 94%, var(--primary)), var(--card));
+  box-shadow: 0 24px 60px -44px color-mix(in oklab, var(--primary) 42%, transparent);
+}
+.pv-story-figure { padding: 0.75rem; }
+.pv-story-figure::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0.15rem 1.8rem 1.8rem;
+  border-radius: calc(var(--radius) * 1.4);
+  background: color-mix(in oklab, var(--primary) 16%, var(--muted));
+  content: "";
+}
+.pv-story-image {
+  border: 1px solid color-mix(in oklab, white 70%, var(--pv-line));
+  box-shadow: 0 22px 48px -28px color-mix(in oklab, var(--preview-shade) 45%, transparent);
+}
+.pv-story-caption {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--pv-line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 8px 22px -18px color-mix(in oklab, var(--preview-shade) 35%, transparent);
+}
+.pv-service-list {
+  display: grid;
+  gap: 0.75rem;
+  border: 0;
+  counter-reset: pv-service;
+}
+.pv-service-item {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 1.25rem 1.25rem 1.25rem 4.25rem;
+  border: 1px solid var(--pv-line);
+  border-radius: calc(var(--radius) * 0.9);
+  background: linear-gradient(135deg, var(--card), color-mix(in oklab, var(--primary) 3%, var(--card)));
+  counter-increment: pv-service;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.pv-service-item::before {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--primary) 9%, var(--card));
+  color: var(--primary);
+  content: counter(pv-service, decimal-leading-zero);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pv-service-item img {
+  width: clamp(5.5rem, 15cqw, 9rem);
+  aspect-ratio: 1.15;
+  border: 1px solid var(--pv-line);
+  border-radius: calc(var(--radius) * 0.75);
+}
+.pv-perk-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  border: 1px solid var(--pv-line);
+  border-radius: calc(var(--radius) * 0.85);
+  background: linear-gradient(155deg, var(--card), color-mix(in oklab, var(--primary) 4%, var(--card)));
+}
+.pv-perk-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: color-mix(in oklab, var(--primary) 65%, transparent);
+  content: "";
+}
+.pv-perk-card dt, .pv-perk-card dd { padding-left: 0.25rem; }
+.pv-info-card {
+  position: relative;
+  padding: 1.25rem;
+  border: 1px solid var(--pv-line);
+  border-radius: calc(var(--radius) * 0.85);
+  background: var(--card);
+  box-shadow: 0 14px 28px -26px color-mix(in oklab, var(--preview-shade) 45%, transparent);
+}
+.pv-info-card h3::before {
+  display: block;
+  width: 1.8rem;
+  height: 2px;
+  margin-bottom: 0.8rem;
+  background: var(--primary);
+  content: "";
+}
+.pv-menu-item {
+  position: relative;
+  padding-inline: 1rem;
+  border: 1px solid transparent;
+  border-bottom-color: var(--pv-line);
+  border-radius: calc(var(--radius) * 0.7);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.pv-menu-item img { box-shadow: 0 8px 20px -14px color-mix(in oklab, var(--preview-shade) 45%, transparent); }
+.pv-menu-item .pv-price { color: var(--primary); }
+.pv-review-card {
+  min-height: 13rem;
+  padding: 1.5rem;
+  border: 1px solid var(--pv-line);
+  border-radius: calc(var(--radius) * 1.1);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in oklab, var(--primary) 8%, transparent), transparent 45%),
+    var(--card);
+  box-shadow: 0 20px 42px -36px color-mix(in oklab, var(--preview-shade) 38%, transparent);
+}
+.pv-review-card:first-child { border-color: color-mix(in oklab, var(--primary) 24%, var(--pv-line)); }
+.pv-faq-row {
+  margin-bottom: 0.65rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--pv-line);
+  border-radius: calc(var(--radius) * 0.75);
+  background: var(--card);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.pv-faq-row button { min-height: 3.5rem; }
+@media (hover: hover) {
+  .pv-service-item:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 38%, var(--pv-line)); box-shadow: 0 18px 34px -28px color-mix(in oklab, var(--primary) 50%, transparent); }
+  .pv-menu-item:hover, .pv-faq-row:hover { border-color: color-mix(in oklab, var(--primary) 28%, var(--pv-line)); background-color: color-mix(in oklab, var(--primary) 3%, var(--card)); }
+}
+.pv-mobile .pv-service-item { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem 1rem 3.5rem; }
+.pv-mobile .pv-service-item::before { top: 1rem; left: 0.8rem; width: 1.9rem; }
+.pv-mobile .pv-story-figure { padding: 0.35rem; }
+.pv-mobile .pv-story-figure::before { inset: 0 0 1.4rem 1.1rem; }
+.pv-mobile .pv-review-card { min-height: 0; padding: 1.15rem; }
+.pv-mobile .pv-menu-item { padding-inline: 0.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .pv-service-item, .pv-menu-item, .pv-faq-row { transition: none; }
+  .pv-service-item:hover { transform: none; }
+}

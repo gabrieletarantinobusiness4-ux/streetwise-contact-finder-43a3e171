@@ -941,9 +941,9 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
             </ul>
           )}
           {b.look === "cards" && (
-            <ul className="mt-10 grid gap-x-10 gap-y-8 border-t border-foreground/12 pt-8 pv-sm:grid-cols-2">
+            <ul className="pv-info-card-grid mt-10 grid gap-x-10 gap-y-8 border-t border-foreground/12 pt-8 pv-sm:grid-cols-2">
               {b.items.map(([t, d]) => (
-                <li key={t} className="flex flex-col gap-2">
+                <li key={t} className="pv-info-card flex flex-col gap-2">
                   <h3 className="font-display text-xl font-medium tracking-[-0.02em]">{fill(t)}</h3>
                   <p className="pv-prose text-sm leading-relaxed text-muted-foreground pv-md:text-base">{fill(d)}</p>
                 </li>
@@ -1002,9 +1002,9 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
             </div>
           </dl>
         </div>
-        <figure>
-          <img src={gallery[1] ?? gallery[0]} alt={`${data.n} a ${town}`} loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-full rounded-[calc(var(--radius)*1.1)] object-cover pv-md:aspect-[4/5]" />
-          <figcaption className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <figure className="pv-story-figure relative isolate">
+          <img src={gallery[1] ?? gallery[0]} alt={`${data.n} a ${town}`} loading="lazy" referrerPolicy="no-referrer" className="pv-story-image aspect-[4/3] w-full rounded-[calc(var(--radius)*1.1)] object-cover pv-md:aspect-[4/5]" />
+          <figcaption className="pv-story-caption mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="truncate font-medium text-foreground">{data.n}</span>
             <span className="shrink-0">{data.c} · {town}</span>
           </figcaption>
@@ -1051,9 +1051,9 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
           <div className="pv-md:sticky pv-md:top-28 pv-md:self-start">
             <SectionHead eyebrow="Servizi" title={sector.head} text="Scegli quello che ti serve e scrivici: ti rispondiamo direttamente." />
           </div>
-          <ol className="border-t border-foreground/12">
+          <ol className="pv-service-list border-t border-foreground/12">
             {copy.services.map((s, i) => (
-              <li key={s} className="pv-list-row grid gap-5 border-b border-foreground/12 py-7 pv-sm:grid-cols-[1fr_auto] pv-sm:items-center">
+              <li key={s} className="pv-service-item pv-list-row grid gap-5 border-b border-foreground/12 py-7 pv-sm:grid-cols-[1fr_auto] pv-sm:items-center">
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-medium tracking-[-0.02em] pv-md:text-2xl">{s}</h3>
                   <p className="pv-prose mt-2 text-sm leading-relaxed text-muted-foreground pv-md:text-base">{serviceText(i)}</p>
@@ -1095,7 +1095,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
         {plan?.titles?.perks && <div className="mb-8"><SectionHead eyebrow={ttl("perks", 0, "")} title={ttl("perks", 1, "")} /></div>}
         <dl className="grid grid-cols-1 gap-x-10 gap-y-8 border-t border-foreground/12 pt-8 pv-sm:grid-cols-2 pv-lg:grid-cols-4">
           {perks.map((k) => (
-            <div key={k.title}>
+            <div key={k.title} className="pv-perk-card">
               <dt className="font-display text-base font-medium tracking-[-0.015em] pv-md:text-lg">{k.title}</dt>
               <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{k.text}</dd>
             </div>
@@ -1125,7 +1125,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
           {(extra.menu[tabs[tab] ?? ""] ?? []).map((it, i) => {
             const on = picked.includes(it.name);
             return design.id === "editorial" ? (
-              <article key={it.name} className="pv-editorial-row pv-flip grid grid-cols-[5.5rem_1fr_auto] items-center gap-4 border-b border-foreground/10 py-5 pv-sm:grid-cols-[8rem_1fr_auto] pv-sm:gap-6" style={{ animationDelay: `${i * 90}ms` }}>
+              <article key={it.name} className="pv-menu-item pv-editorial-row pv-flip grid grid-cols-[5.5rem_1fr_auto] items-center gap-4 border-b border-foreground/10 py-5 pv-sm:grid-cols-[8rem_1fr_auto] pv-sm:gap-6" style={{ animationDelay: `${i * 90}ms` }}>
                 <img src={gallery[i % gallery.length]} alt="" loading="lazy" referrerPolicy="no-referrer" className="pv-editorial-row-img aspect-square h-[5.5rem] w-[5.5rem] rounded-[calc(var(--radius)*2)] object-cover pv-sm:h-32 pv-sm:w-32" />
                 <div className="min-w-0"><p className="font-display text-lg font-semibold tracking-tight pv-sm:text-xl">{it.name}</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{it.desc}</p></div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
@@ -1134,7 +1134,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
                 </div>
               </article>
             ) : (
-              <article key={it.name} className="pv-flip border-b border-foreground/10 py-5" style={{ animationDelay: `${i * 90}ms` }}>
+              <article key={it.name} className="pv-menu-item pv-flip border-b border-foreground/10 py-5" style={{ animationDelay: `${i * 90}ms` }}>
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-3">
@@ -1158,7 +1158,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
           <SectionHead eyebrow={proof.some((r) => r.r) ? "Recensioni" : "Informazioni utili"} title={proof.some((r) => r.r) ? `Cosa dicono di ${data.n}` : `Dati su ${data.n}`} />
           <div className="mt-10 grid gap-x-10 gap-y-8 border-t border-foreground/12 pt-8 pv-md:grid-cols-2">
             {proof.map((r, i) => (
-              <figure key={i} className={`flex flex-col border-b border-foreground/10 pb-8 ${i === 0 ? "pv-md:col-span-2" : ""}`}>
+              <figure key={i} className={`pv-review-card flex flex-col border-b border-foreground/10 pb-8 ${i === 0 ? "pv-md:col-span-2" : ""}`}>
                 <div className="flex items-center justify-between gap-3">
                   {r.r ? <Stars r={r.r} /> : <span className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">Dato pubblico</span>}
                   {r.r && <span className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">Recensione</span>}
@@ -1240,7 +1240,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
         <SectionHead eyebrow="Domande frequenti" title="Cose utili da sapere" />
         <div className="mt-9 border-t border-foreground/12">
           {faqs.map(([q, a], i) => (
-            <div key={q} className="border-b border-foreground/12">
+            <div key={q} className="pv-faq-row border-b border-foreground/12">
               <button type="button" onClick={() => setFaq(faq === i ? null : i)} aria-expanded={faq === i} className="w-full py-5 text-left">
                 <span className="flex items-start justify-between gap-4">
                   <span className="font-display text-base font-medium leading-snug tracking-[-0.015em] pv-md:text-lg">{q}</span>
