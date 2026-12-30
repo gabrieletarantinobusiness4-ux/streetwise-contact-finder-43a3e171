@@ -30,6 +30,15 @@ describe("site export", () => {
     vi.unstubAllGlobals();
   });
 
+  it("bundles both dedicated opening videos in the standalone project", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode("video").buffer })));
+    const { blob } = await buildSiteZip("Studio Rossi", "encoded-data");
+    const zip = await JSZip.loadAsync(blob);
+    expect(zip.file("public/videos/dental.mp4")).not.toBeNull();
+    expect(zip.file("public/videos/restaurant.mp4")).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("includes the AI content schema and its dependency in the standalone project", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode("image").buffer })));
     const { blob } = await buildSiteZip("Nonna Marì", "encoded-data");

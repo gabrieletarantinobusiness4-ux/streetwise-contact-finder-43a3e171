@@ -1,2 +1,2 @@
 - [x] Verificare il filtro sito nella scheda PagineGialle e il blocco finale delle proposte dell’agente.
-- [ ] Video dedicati: Dentisti e Ristoranti & Pizzerie, anteprime ed esportazione.
+- [x] Video dedicati: Dentisti e Ristoranti & Pizzerie, anteprime ed esportazione.

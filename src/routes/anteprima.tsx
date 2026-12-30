@@ -8,7 +8,7 @@ import { PreviewActivation } from "@/components/PreviewActivation";
 import { useSearchAuth } from "@/components/AuthProvider";
 import { ENGINE, previewDesign, calUrl, typebotUrl, socialProof, assistantReply, openStatus, strengths } from "@/lib/site-engine";
 import { planFor, sectionsFor, sectorFor, type InfoBlock, type SectionId } from "@/lib/sectors";
-import { decodePreview, estimateLocalDemand, themeFor, type PreviewTheme } from "@/lib/site-preview";
+import { displayPreview, dedicatedFilm, estimateLocalDemand, themeFor, type PreviewTheme } from "@/lib/site-preview";
 import food from "@/assets/preview-food.jpg";
 import beauty from "@/assets/preview-beauty.jpg";
 import health from "@/assets/preview-health.jpg";
@@ -33,6 +33,10 @@ const MOOD_VIDEOS: Record<PreviewTheme, string> = {
   craft: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261029_084140_0b1278a9-189f-4d9e-9a36-00f6a21e4788.mp4", // Lone Tree
 };
 const VIDEOS: Record<PreviewTheme, string> = { food: foodVideo.url, beauty: beautyVideo.url, health: healthVideo.url, craft: craftVideo.url };
+const DEDICATED_VIDEOS = {
+  dental: "/videos/dental.mp4",
+  restaurant: "/videos/restaurant.mp4",
+} as const;
 const PreviewScrollContainer = createContext<RefObject<HTMLElement | null> | undefined>(undefined);
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -710,7 +714,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       navigation.then(scrollAfter);
     }, 450);
   };
-  const data = decodePreview(d);
+  const data = displayPreview(d);
   const [tab, setTab] = useState(0);
   const [faq, setFaq] = useState<number | null>(0);
   const [overHero, setOverHero] = useState(true);
@@ -816,8 +820,9 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
   const nameHash = Array.from(data.n).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const stockPhotos = data.sx?.photos?.length ? data.sx.photos.map((p) => p.src) : null;
   const gallery = photos ?? stockPhotos ?? (nameHash % 2 ? [...IMAGES[theme]].reverse() : IMAGES[theme]);
-  const heroVideo = data.sx?.video?.src ?? VIDEOS[theme];
-  const heroPoster = data.sx?.video?.poster || gallery[0]!;
+  const dedicated = dedicatedFilm(data.c);
+  const heroVideo = dedicated ? DEDICATED_VIDEOS[dedicated] : (data.sx?.video?.src ?? VIDEOS[theme]);
+  const heroPoster = dedicated ? gallery[0]! : (data.sx?.video?.poster || gallery[0]!);
   const proof = socialProof(data);
   const cal = calUrl(data.custom?.calLink ?? ENGINE.calLink);
   const bot = typebotUrl(data.custom?.typebotId ?? ENGINE.typebotId);

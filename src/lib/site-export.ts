@@ -8,7 +8,7 @@ import sectorsSrc from "@/lib/sectors.ts?raw";
 import buttonSrc from "@/components/ui/button.tsx?raw";
 import utilsSrc from "@/lib/utils.ts?raw";
 import stylesSrc from "@/styles.css?raw";
-import { decodePreview, encodePreview } from "@/lib/site-preview";
+import { encodePreview, displayPreview } from "@/lib/site-preview";
 import food from "@/assets/preview-food.jpg?url";
 import beauty from "@/assets/preview-beauty.jpg?url";
 import health from "@/assets/preview-health.jpg?url";
@@ -25,6 +25,7 @@ import healthVideo from "@/assets/preview-health.mp4.asset.json";
 import craftVideo from "@/assets/preview-craft.mp4.asset.json";
 
 const VIDEO_URLS = { food: foodVideo.url, beauty: beautyVideo.url, health: healthVideo.url, craft: craftVideo.url };
+const DEDICATED_VIDEO_URLS = { dental: "/videos/dental.mp4", restaurant: "/videos/restaurant.mp4" };
 
 /** Turns the in-app preview route into a standalone page component (no TanStack Router). */
 export function standalonePage(src: string): string {
@@ -55,7 +56,7 @@ export async function buildSiteZip(name: string, encoded: string): Promise<{ blo
 /** The server uses the same independent site files, never client-supplied code. */
 /** Copies Pixabay stock files into public/stock so the exported site never hotlinks them. */
 async function bundleStock(zip: JSZip, encoded: string): Promise<string> {
-  const d = decodePreview(encoded);
+  const d = displayPreview(encoded);
   if (!d?.sx) return encoded;
   const get = async (url: string, file: string) => {
     const r = await fetch(url);
@@ -105,6 +106,9 @@ export async function buildSiteArchive(name: string, encoded: string, assetOrigi
   await Promise.all(Object.entries(VIDEO_URLS).map(async ([t, url]) => {
     zip.file(`public/videos/${t}.mp4`, await asset(url));
     zip.file(`src/assets/preview-${t}.mp4.asset.json`, JSON.stringify({ url: `/videos/${t}.mp4` }));
+  }));
+  await Promise.all(Object.entries(DEDICATED_VIDEO_URLS).map(async ([t, url]) => {
+    zip.file(`public/videos/${t}.mp4`, await asset(url));
   }));
   return zip;
 }
