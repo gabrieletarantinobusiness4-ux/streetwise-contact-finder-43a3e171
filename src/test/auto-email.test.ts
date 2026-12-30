@@ -55,6 +55,24 @@ describe('automatic email discovery on CRM save', () => {
     expect(result.patch?.ownerPhoneCheckedAt).toBeTruthy();
   });
 
+  it('saves a publicly listed business mobile as a WhatsApp contact', async () => {
+    const withEmail: Lead = { ...lead, emails: ['info@automatica.it'] };
+    crm.update(lead.id, withEmail);
+    const finder = vi.fn<EmailLookupFn>(async () => ({
+      found: [],
+      attempts: [],
+      retryable: false,
+      publicPhones: ['3331234567'],
+      publicPhoneSources: { '3331234567': 'https://automatica.it/contatti' },
+    }));
+    const result = await discoverLeadEmailAutomatically(withEmail, finder);
+    expect(result.patch).toMatchObject({
+      extraPhones: ['3331234567'],
+      extraPhoneSources: { '3331234567': 'https://automatica.it/contatti' },
+    });
+    expect(bestWhatsappPhone({ ...withEmail, ...result.patch })).toEqual({ phone: '3331234567', owner: false });
+  });
+
   it('does not search for an owner number when the listing already has a WhatsApp contact', () => {
     expect(emailLookupInput({ ...lead, whatsapp: '3331234567' }).findOwnerPhone).toBeUndefined();
   });

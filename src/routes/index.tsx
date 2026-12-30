@@ -336,9 +336,11 @@ function LeadCard({ lead, distance, saved, onUpdate }: { lead: Lead; distance: n
     const result = await discoverLeadEmailAutomatically(lead, findFree);
     if (result.patch) onUpdate(result.patch);
     setAutoEmail(false);
-    if (result.patch?.ownerPhones?.length) toast.success(`Cellulare pubblico del titolare trovato: ${result.patch.ownerPhones[0]}`);
+    const publicBusinessPhone = Object.keys(result.patch?.extraPhoneSources ?? {})[0];
+    if (publicBusinessPhone) toast.success(`Cellulare pubblico dell'attività trovato: ${publicBusinessPhone}`);
+    else if (result.patch?.ownerPhones?.length) toast.success(`Cellulare pubblico del titolare trovato: ${result.patch.ownerPhones[0]}`);
     else if (result.status === 'found') toast.success(`${result.patch?.emails?.length ?? 0} email pubblicata salvata con fonte`);
-    else if (result.status === 'none') toast.info(`Nessuna email pubblicata trovata${result.patch?.ownerPhoneCheckedAt ? " né cellulare pubblico del titolare" : ""}`);
+    else if (result.status === 'none') toast.info(`Nessuna email pubblicata trovata${result.patch?.ownerPhoneCheckedAt ? " né cellulare pubblico dell'attività" : ""}`);
     else if (result.status === 'quota') toast.warning("Limite di 300 ricerche email raggiunto: riprende domani");
     else if (result.status === 'retry') toast.warning("Servizi non disponibili: la ricerca riprenderà dal CRM");
   };

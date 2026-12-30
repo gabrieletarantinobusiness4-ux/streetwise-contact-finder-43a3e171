@@ -1,5 +1,5 @@
 import { extractPublishedEmails, type FoundEmail } from './free-emails';
-import { extractContacts, extractOwnerPhones } from './contact-extract';
+import { extractContacts, extractOwnerPhones, isMobile } from './contact-extract';
 import { readPgDetails } from './pg-details.server';
 import { PG_LISTING_URL } from './pg-data';
 import {
@@ -9,7 +9,7 @@ import {
 } from './email-discovery';
 
 const UA = 'Mozilla/5.0 (compatible; LeadHunter/1.0; +https://streetwise-contact-finder.lovable.app)';
-const cache = new Map<string, { expires: number; value: string[]; ownerPhones: string[]; ok: boolean }>();
+const cache = new Map<string, { expires: number; value: string[]; ownerPhones: string[]; publicPhones: string[]; ok: boolean }>();
 
 type Fetcher = typeof fetch;
 interface DiscoveryKeys {
@@ -24,7 +24,7 @@ interface DiscoveryKeys {
 }
 interface ProviderResponse { response: Response; body: unknown }
 interface DiscoveryInput { name: string; city: string; category?: string | undefined; website?: string | undefined; owner?: string | undefined; findOwnerPhone?: boolean | undefined; skipProviders?: string[] | undefined }
-interface PublicPageContacts { emails: string[]; ownerPhones: string[]; ok: boolean }
+interface PublicPageContacts { emails: string[]; ownerPhones: string[]; publicPhones: string[]; ok: boolean }
 
 const visibleText = (html: string) => html
   .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
@@ -47,24 +47,28 @@ function publicOwnerContacts(text: string, owner?: string): string[] {
 
 async function directPage(url: string, fetcher: Fetcher = fetch, owner?: string): Promise<PublicPageContacts> {
   const cacheKey = owner ? `${url}\n${owner}` : url;
-  const hit = cache.get(cacheKey); if (hit && hit.expires > Date.now()) return { emails: hit.value, ownerPhones: hit.ownerPhones, ok: hit.ok };
+  const hit = cache.get(cacheKey);   if (hit && hit.expires > Date.now()) return { emails: hit.value, ownerPhones: hit.ownerPhones, publicPhones: hit.publicPhones, ok: hit.ok };
   let value: string[] = [];
   let ownerPhones: string[] = [];
+  let publicPhones: string[] = [];
   let ok = false;
   try {
     const safe = publicHttpsUrl(url);
-    if (!safe) return { emails: [], ok: false };
+    if (!safe) return { emails: [], ownerPhones: [], publicPhones: [], ok: false };
     const res = await fetcher(safe, { headers: { 'User-Agent': UA, 'Accept-Language': 'it-IT' }, signal: AbortSignal.timeout(12000), redirect: 'manual' });
     if (res.ok) {
       const html = (await res.text()).slice(0, 600000);
       value = extractPublishedEmails(html);
-      ownerPhones = publicOwnerContacts(visibleText(html), owner);
+      const text = visibleText(html);
+      const contacts = extractContacts(text, []);
+      ownerPhones = publicOwnerContacts(text, owner);
+      publicPhones = contacts.phones.filter(isMobile);
       ok = true;
     }
   } catch { /* unreachable page: another reader will try */ }
   if (cache.size >= 500) { const k = cache.keys().next().value; if (k) cache.delete(k); }
-  cache.set(cacheKey, { value, ownerPhones, ok, expires: Date.now() + 86400000 });
-  return { emails: value, ownerPhones, ok };
+  cache.set(cacheKey, { value, ownerPhones, publicPhones, ok, expires: Date.now() + 86400000 });
+  return { emails: value, ownerPhones, publicPhones, ok };
 }
 
 async function pageEmails(url: string): Promise<string[]> { return (await directPage(url)).emails; }
@@ -284,7 +288,7 @@ export async function discoverWebEmails(
   fetcher: Fetcher = fetch,
 ): Promise<EmailDiscoveryResult> {
   const attempts: ProviderAttempt[] = [];
-  const query = `"${d.name.replace(/"/g, '')}" ${d.owner ? `"${d.owner.replace(/"/g, '')}"` : ''} ${d.city} ${d.category ?? ''} email contatti${d.findOwnerPhone ? ' titolare cellulare telefono' : ''}`;
+  const query = `"${d.name.replace(/"/g, '')}" ${d.owner ? `"${d.owner.replace(/"/g, '')}"` : ''} ${d.city} ${d.category ?? ''} email contatti${d.findOwnerPhone ? ' segreteria WhatsApp cellulare telefono' : ''}`;
   let results: SearchResult[] = [];
   let searchSucceeded = false;
   const skipped = new Set(d.skipProviders ?? []);
@@ -307,12 +311,17 @@ export async function discoverWebEmails(
 
   let found = emailsInResults(results);
   const ownerPhoneSources: Record<string, string> = {};
+  const publicPhoneSources: Record<string, string> = {};
   const addOwnerPhones = (phones: string[], source: string) => {
     for (const phone of phones) ownerPhoneSources[phone] ??= source;
+  };
+  const addPublicPhones = (phones: string[], source: string) => {
+    for (const phone of phones) publicPhoneSources[phone] ??= source;
   };
   for (const result of results) {
     const text = `${result.title}\n${result.content}`;
     addOwnerPhones(publicOwnerContacts(text, d.owner), result.url);
+    addPublicPhones(extractContacts(text, []).phones.filter(isMobile), result.url);
   }
   let successfulPageReads = 0;
   if (!found.length || (d.findOwnerPhone && !Object.keys(ownerPhoneSources).length)) {
@@ -321,6 +330,7 @@ export async function discoverWebEmails(
       if (page.ok) successfulPageReads++;
       found.push(...page.emails.map(email => ({ email, source: result.url })));
       addOwnerPhones(page.ownerPhones, result.url);
+      addPublicPhones(page.publicPhones, result.url);
       if (found.length && (!d.findOwnerPhone || Object.keys(ownerPhoneSources).length)) break;
     }
   }
@@ -355,7 +365,15 @@ export async function discoverWebEmails(
 
   found = unique(found);
   const retryable = !found.length && (!searchSucceeded || (results.length > 0 && successfulPageReads === 0 && attempts.some(a => a.status === 'error' || a.status === 'exhausted')));
-  return { found, attempts, retryable, ownerPhones: Object.keys(ownerPhoneSources), ownerPhoneSources };
+  return {
+    found,
+    attempts,
+    retryable,
+    ownerPhones: Object.keys(ownerPhoneSources),
+    ownerPhoneSources,
+    publicPhones: Object.keys(publicPhoneSources),
+    publicPhoneSources,
+  };
 }
 
 export async function findFreeEmails(

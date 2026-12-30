@@ -52,6 +52,7 @@ export interface Lead {
   emailLookupCheckedAt?: string;
   emailLookupComplete?: boolean;
   extraPhones?: string[];
+  extraPhoneSources?: Record<string, string>;
   ownerPhones?: string[];
   ownerPhoneSources?: Record<string, string>;
   ownerPhoneCheckedAt?: string;
@@ -140,20 +141,23 @@ export const isHotLead = (l: Lead) => !l.website && !!l.phone && l.reviews >= 10
 const digits = (p: string) => p.replace(/\D/g, "").replace(/^39(?=3\d{8,9}$)/, "");
 const isMobileNum = (p: string) => /^3\d{8,9}$/.test(digits(p));
 
-// Best WhatsApp number: owner mobile, then any business mobile, then the Google phone.
+// Prefer a published business mobile, then an owner's public mobile, then the Google phone.
 export function bestWhatsappPhone(l: Lead): { phone: string; owner: boolean } | undefined {
   if (l.whatsapp) return { phone: digits(l.whatsapp), owner: false };
+  const sourcedBusinessMobile = Object.keys(l.extraPhoneSources ?? {}).find(isMobileNum);
+  if (sourcedBusinessMobile) return { phone: digits(sourcedBusinessMobile), owner: false };
+  const biz = [...(l.extraPhones ?? []), l.phone ?? ""].find((p) => p && isMobileNum(p));
+  if (biz) return { phone: digits(biz), owner: false };
   const owner = (l.ownerPhones ?? []).find(isMobileNum);
   if (owner) return { phone: digits(owner), owner: true };
-  const biz = [l.phone ?? "", ...(l.extraPhones ?? [])].find((p) => p && isMobileNum(p));
-  if (biz) return { phone: digits(biz), owner: false };
   return l.phone ? { phone: digits(l.phone), owner: false } : undefined;
 }
 
 /** WhatsApp-safe contact: a number listed as WhatsApp, else an Italian mobile (starts with 3). Landlines never qualify. */
 export function whatsappSafe(l: Lead): { phone: string; verified: boolean } | undefined {
   if (l.whatsapp) return { phone: digits(l.whatsapp), verified: true };
-  const m = [...(l.ownerPhones ?? []), l.phone ?? "", ...(l.extraPhones ?? [])].find((p) => p && isMobileNum(p));
+  const sourcedBusinessMobile = Object.keys(l.extraPhoneSources ?? {}).find(isMobileNum);
+  const m = sourcedBusinessMobile ?? [...(l.extraPhones ?? []), l.phone ?? "", ...(l.ownerPhones ?? [])].find((p) => p && isMobileNum(p));
   return m ? { phone: digits(m), verified: false } : undefined;
 }
 

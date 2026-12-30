@@ -49,6 +49,25 @@ describe('no-card email discovery', () => {
     expect(result.ownerPhoneSources).toEqual({ '3331234567': 'https://pizzeriabella.it/chi-siamo-titolare' });
   });
 
+  it('finds a business mobile published for the office without requiring an owner name', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        results: [{
+          url: 'https://pizzeriabella.it/contatti',
+          title: 'Pizzeria Bella Palermo - Contatti',
+          content: 'Segreteria e WhatsApp: 333 1234567',
+        }],
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response('<p>Segreteria WhatsApp 333 1234567</p>', { status: 200 }));
+    const result = await discoverWebEmails(
+      { name: 'Pizzeria Bella', city: 'Palermo', findOwnerPhone: true },
+      {},
+      fetcher,
+    );
+    expect(result.publicPhones).toEqual(['3331234567']);
+    expect(result.publicPhoneSources).toEqual({ '3331234567': 'https://pizzeriabella.it/contatti' });
+  });
+
   it('accepts a shortened directory title while rejecting another business', () => {
     const tripadvisor = { url: 'https://www.tripadvisor.com/Restaurant_Review-Mercato_Maqueda', title: 'MERCATO MAQUEDA - CUCINA & VINO, Palermo', content: 'Email (sanbon26@yahoo.it)' };
     expect(isLeadResult(tripadvisor, 'Mercato Maqueda Cucina Pizza e Vino')).toBe(true);

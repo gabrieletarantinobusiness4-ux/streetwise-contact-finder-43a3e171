@@ -2,7 +2,7 @@ import { crm } from './crm-store';
 import type { FoundEmail } from './free-emails';
 import { mergeFound } from './free-emails';
 import type { ProviderAttempt } from './email-discovery';
-import { bestWhatsappPhone, type Lead } from './leads-data';
+import { whatsappSafe, type Lead } from './leads-data';
 import { recordEmailLookups, remainingEmailLookupsToday } from './email-scan-quota';
 
 interface LookupInput {
@@ -24,6 +24,8 @@ interface LookupResult {
   retryable: boolean;
   ownerPhones?: string[];
   ownerPhoneSources?: Record<string, string>;
+  publicPhones?: string[];
+  publicPhoneSources?: Record<string, string>;
   website?: string;
   websiteCheck?: 'found' | 'none';
   pgWebsiteChecked?: boolean;
@@ -35,7 +37,7 @@ const inFlight = new Set<string>();
 const exhaustedProviders = new Set<string>();
 
 export function ownerPhoneLookupDue(lead: Lead, now = new Date()): boolean {
-  if (lead.whatsapp || bestWhatsappPhone(lead)?.owner) return false;
+  if (whatsappSafe(lead)) return false;
   if (!lead.ownerPhoneCheckedAt) return true;
   return lead.ownerPhoneCheckedAt.slice(0, 10) !== now.toISOString().slice(0, 10);
 }
@@ -70,8 +72,11 @@ export async function discoverLeadEmailAutomatically(lead: Lead, findFree: Email
     const now = new Date().toISOString();
     const merged = mergeFound(lead.emails, lead.emailSources, result.found);
     const ownerPhones = [...new Set([...(lead.ownerPhones ?? []), ...(result.ownerPhones ?? [])])];
+    const extraPhones = [...new Set([...(lead.extraPhones ?? []), ...(result.publicPhones ?? [])])];
     const patch: Partial<Lead> = {
       ...merged,
+      ...(extraPhones.length ? { extraPhones } : {}),
+      ...(result.publicPhoneSources ? { extraPhoneSources: { ...lead.extraPhoneSources, ...result.publicPhoneSources } } : {}),
       ...(ownerPhones.length ? { ownerPhones } : {}),
       ...(result.ownerPhoneSources ? { ownerPhoneSources: { ...lead.ownerPhoneSources, ...result.ownerPhoneSources } } : {}),
       ...(findOwnerPhone ? { ownerPhoneCheckedAt: now } : {}),

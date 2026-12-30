@@ -298,7 +298,7 @@ export function AgentRunButton({
 
     const saved: Lead[] = [];
     let foundEmails = 0;
-    let foundOwnerPhones = 0;
+    let foundPublicMobiles = 0;
     for (let i = 0; i < batch.length; i++) {
       if (cancelled.current || saved.length >= BATCH_SIZE) break;
       let lead = batch[i]!;
@@ -314,7 +314,8 @@ export function AgentRunButton({
         if (lookup.patch) {
           lead = { ...lead, ...lookup.patch };
           if (lookup.patch.emails?.length) foundEmails += lookup.patch.emails.length;
-          if (lookup.patch.ownerPhones?.length) foundOwnerPhones += lookup.patch.ownerPhones.length;
+          foundPublicMobiles += Object.keys(lookup.patch.extraPhoneSources ?? {}).length;
+          if (lookup.patch.ownerPhones?.length) foundPublicMobiles += lookup.patch.ownerPhones.length;
           await flushCrmLead(lead.id);
         }
       } else {
@@ -327,7 +328,7 @@ export function AgentRunButton({
       return [];
     }
     toast.success(
-      `${saved.length} nuovi lead salvati nel CRM${foundEmails ? ` · ${foundEmails} email trovate` : ""}${foundOwnerPhones ? ` · ${foundOwnerPhones} cellulari dei titolari trovati` : ""}${failedReads ? ` · ${failedReads} letture non riuscite` : ""}. Ora controllo le anteprime.`,
+      `${saved.length} nuovi lead salvati nel CRM${foundEmails ? ` · ${foundEmails} email trovate` : ""}${foundPublicMobiles ? ` · ${foundPublicMobiles} numeri mobili pubblici trovati` : ""}${failedReads ? ` · ${failedReads} letture non riuscite` : ""}. Ora controllo le anteprime.`,
     );
     return saved;
   };

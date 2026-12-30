@@ -19,9 +19,9 @@ export function ContactDiscovery({ lead, onUpdate }: { lead: Lead; onUpdate: (pa
         {phones.map(({ p: phone, owner }) => <div key={phone} className="flex min-w-0 items-center gap-2">
           <a href={`tel:+39${phone}`} className="flex min-w-0 items-center gap-1.5 hover:underline"><Phone className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{phone}</span></a>
           <span className={`rounded px-1.5 py-0.5 text-xs ${owner ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>{owner ? 'Titolare' : 'Attività'}</span>
-          {owner && lead.ownerPhoneSources?.[phone] && (() => {
+          {(owner ? lead.ownerPhoneSources?.[phone] : lead.extraPhoneSources?.[phone]) && (() => {
             try {
-              const source = new URL(lead.ownerPhoneSources[phone]!);
+              const source = new URL((owner ? lead.ownerPhoneSources?.[phone] : lead.extraPhoneSources?.[phone])!);
               return source.protocol === 'https:' ? <a href={source.href} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:underline">Fonte</a> : null;
             } catch { return null; }
           })()}
