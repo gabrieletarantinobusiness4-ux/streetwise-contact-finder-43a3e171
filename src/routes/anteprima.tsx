@@ -34,7 +34,6 @@ const MOOD_VIDEOS: Record<PreviewTheme, string> = {
 };
 const VIDEOS: Record<PreviewTheme, string> = { food: foodVideo.url, beauty: beautyVideo.url, health: healthVideo.url, craft: craftVideo.url };
 const DEDICATED_VIDEOS = {
-  dental: "/videos/dental.mp4",
   restaurant: "/videos/restaurant.mp4",
 } as const;
 const PreviewScrollContainer = createContext<RefObject<HTMLElement | null> | undefined>(undefined);
@@ -101,8 +100,8 @@ const HERO_MARKS: Record<PreviewTheme, LucideIcon> = {
   craft: Cog,
 };
 
-/** Shared cinematic opening: pinned full-screen footage plays independently of scrolling. */
-function CinematicHero({ name, label, place, video, poster, theme, embedded = false, children }: { name: string; label: string; place: string; video: string; poster: string; theme: PreviewTheme; embedded?: boolean; children: ReactNode }) {
+/** Shared cinematic opening: pinned background media plays independently of scrolling. */
+function CinematicHero({ name, label, place, video, poster, theme, embedded = false, children }: { name: string; label: string; place: string; video?: string | undefined; poster: string; theme: PreviewTheme; embedded?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const Mark = HERO_MARKS[theme];
   const title = name.trim();
@@ -114,7 +113,7 @@ function CinematicHero({ name, label, place, video, poster, theme, embedded = fa
     <section ref={ref} data-pv-hero className={`pv-hero-theme-${theme} relative text-preview-hero ${embedded ? "h-[calc(var(--pv-viewport-h,42rem)*1.9)]" : "h-[190svh]"}`}>
       <div className={`sticky top-0 isolate flex flex-col justify-end overflow-hidden bg-preview-shade ${embedded ? "min-h-[var(--pv-viewport-h,42rem)]" : "min-h-[100svh]"}`}>
         <div className="absolute inset-0 -z-10">
-          <AlwaysOnVideo src={video} poster={poster} />
+          {video ? <AlwaysOnVideo src={video} poster={poster} /> : poster ? <img src={poster} alt="" className="h-full w-full object-cover" /> : null}
         </div>
         <div className="pv-cine-overlay absolute inset-0 -z-10" />
         <div aria-hidden="true" className={`pv-hero-art pv-hero-art-${theme}`}>
@@ -821,8 +820,8 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
   const stockPhotos = data.sx?.photos?.length ? data.sx.photos.map((p) => p.src) : null;
   const gallery = photos ?? stockPhotos ?? (nameHash % 2 ? [...IMAGES[theme]].reverse() : IMAGES[theme]);
   const dedicated = dedicatedFilm(data.c);
-  const heroVideo = dedicated ? DEDICATED_VIDEOS[dedicated] : (data.sx?.video?.src ?? VIDEOS[theme]);
-  const heroPoster = dedicated ? gallery[0]! : (data.sx?.video?.poster || gallery[0]!);
+  const heroVideo = data.sx?.video?.src ?? (dedicated === "dental" ? undefined : dedicated === "restaurant" ? DEDICATED_VIDEOS.restaurant : VIDEOS[theme]);
+  const heroPoster = data.sx?.video?.poster || (dedicated === "dental" && !photos && !stockPhotos ? "" : gallery[0]!);
   const proof = socialProof(data);
   const cal = calUrl(data.custom?.calLink ?? ENGINE.calLink);
   const bot = typebotUrl(data.custom?.typebotId ?? ENGINE.typebotId);

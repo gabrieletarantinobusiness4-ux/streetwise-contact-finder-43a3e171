@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import JSZip from "jszip";
 import { buildSiteZip, standalonePage } from "@/lib/site-export";
+import { decodePreview, encodePreview } from "@/lib/site-preview";
 
 describe("site export", () => {
   it("removes the app router from the exported page", () => {
@@ -30,12 +31,37 @@ describe("site export", () => {
     vi.unstubAllGlobals();
   });
 
-  it("bundles both dedicated opening videos in the standalone project", async () => {
+  it("bundles the static restaurant opening video in the standalone project", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode("video").buffer })));
     const { blob } = await buildSiteZip("Studio Rossi", "encoded-data");
     const zip = await JSZip.loadAsync(blob);
-    expect(zip.file("public/videos/dental.mp4")).not.toBeNull();
     expect(zip.file("public/videos/restaurant.mp4")).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("bundles a Pixabay dental video into the standalone site", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode("video").buffer })));
+    const encoded = encodePreview({
+      n: "Studio Dentistico",
+      c: "Dentisti",
+      a: "",
+      t: "Roma",
+      r: 0,
+      v: 0,
+      lat: 0,
+      lng: 0,
+      sx: {
+        q: "dentist clinic",
+        photos: [],
+        video: { src: "https://media.example/dentist.mp4", poster: "https://media.example/dentist.jpg", by: "Pixabay", url: "https://pixabay.com" },
+      },
+    });
+    const { blob } = await buildSiteZip("Studio Dentistico", encoded);
+    const zip = await JSZip.loadAsync(blob);
+    expect(zip.file("public/stock/hero.mp4")).not.toBeNull();
+    const dataSource = await zip.file("src/data.ts")!.async("string");
+    const encodedData = dataSource.match(/PREVIEW_DATA = "([^"]+)"/)?.[1];
+    expect(decodePreview(encodedData ?? "")?.sx?.video?.src).toBe("/stock/hero.mp4");
     vi.unstubAllGlobals();
   });
 

@@ -89,11 +89,9 @@ export function dedicatedFilm(category: string) {
   return undefined;
 }
 
-/** Ignore obsolete stock footage in saved previews without changing the stored lead or its photos. */
+/** Decode the preview data without dropping stock media fetched by the server. */
 export function displayPreview(encoded: string) {
-  const data = decodePreview(encoded);
-  if (data?.sx?.video && dedicatedFilm(data.c)) delete data.sx.video;
-  return data;
+  return decodePreview(encoded);
 }
 
 export type PreviewTheme = "food" | "craft" | "beauty" | "health";

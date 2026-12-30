@@ -25,7 +25,7 @@ import healthVideo from "@/assets/preview-health.mp4.asset.json";
 import craftVideo from "@/assets/preview-craft.mp4.asset.json";
 
 const VIDEO_URLS = { food: foodVideo.url, beauty: beautyVideo.url, health: healthVideo.url, craft: craftVideo.url };
-const DEDICATED_VIDEO_URLS = { dental: "/videos/dental.mp4", restaurant: "/videos/restaurant.mp4" };
+const DEDICATED_VIDEO_URLS = { restaurant: "/videos/restaurant.mp4" };
 
 /** Turns the in-app preview route into a standalone page component (no TanStack Router). */
 export function standalonePage(src: string): string {
