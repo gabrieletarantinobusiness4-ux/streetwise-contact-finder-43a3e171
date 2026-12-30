@@ -522,7 +522,7 @@ function PreviewButton({ lead, label = "Anteprima sito" }: { lead: CrmLead; labe
   const [busy, setBusy] = useState(false);
   const href = user ? previewLink(lead, user.id) : `/anteprima?d=${encodePreview(previewFromLead(lead))}`;
   const needsPlace = !lead.place && !!lead.osmId;
-  const needsStock = !lead.stock && !lead.place?.photos?.length;
+  const needsStock = !lead.stock;
   const needsData = !!user && (needsPlace || !lead.aiContent || needsStock);
   const onClick = async (e: React.MouseEvent) => {
     if (busy) { e.preventDefault(); return; }
@@ -537,9 +537,15 @@ function PreviewButton({ lead, label = "Anteprima sito" }: { lead: CrmLead; labe
       lead.aiContent || !user ? Promise.resolve(null) : write({ data: { name: lead.name, category: lead.category, city: (lead.city || "").split(",")[0] || lead.city, ...(lead.address ? { address: lead.address } : {}) } }),
       needsStock ? stock({ data: { category: lead.category } }) : Promise.resolve(null),
     ]);
-    if (sx.status === "fulfilled" && sx.value?.media) patch.stock = sx.value.media;
-    else if (sx.status === "fulfilled" && sx.value?.error) toast.error(sx.value.error);
-    else if (sx.status === "rejected") toast.error("Ricerca foto e video Pixabay non disponibile: uso le immagini standard.");
+    if (sx.status === "fulfilled" && sx.value?.media) {
+      patch.stock = sx.value.media;
+      if (!sx.value.media.video)
+        toast.error(
+          "Pixabay non ha trovato un video per questa categoria: uso il filmato standard.",
+        );
+    } else if (sx.status === "fulfilled" && sx.value?.error) toast.error(sx.value.error);
+    else if (sx.status === "rejected")
+      toast.error("Ricerca foto e video Pixabay non disponibile: uso le immagini standard.");
     if (place.status === "fulfilled" && place.value) patch.place = place.value;
     else if (place.status === "rejected") toast.error("Dettagli OpenStreetMap non disponibili");
     if (ai.status === "fulfilled" && ai.value?.content) patch.aiContent = ai.value.content;
