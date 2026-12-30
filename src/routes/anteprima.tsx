@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties, type RefObject } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { MapPin, Phone, Star, Clock, MessageCircle, Navigation, Check, Quote, ChevronDown, ChevronLeft, ChevronRight, Award, Heart, Sparkles, Instagram, Facebook, CalendarDays, Bot, X, Send, Menu, Users, Wrench, Hammer, Cog, Ruler, Drill, Settings, UtensilsCrossed, Pizza, ChefHat, Wine, Coffee, Soup, Scissors, Flower2, Brush, Droplet, Stethoscope, HeartPulse, Pill, Activity, Syringe, ShieldPlus, Plus, Minus, ArrowLeft, ArrowRight, Trash2, type LucideIcon } from "lucide-react";
 import { MotionConfig, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
@@ -279,6 +279,26 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 
 function Tilt({ children, className = "" }: { children: ReactNode; className?: string; max?: number }) {
   return <div className={className}>{children}</div>;
+}
+
+function SpotlightCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--pv-spot-x", `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty("--pv-spot-y", `${event.clientY - bounds.top}px`);
+  };
+  return (
+    <motion.div
+      className={`pv-spotlight-card ${className}`}
+      onPointerMove={trackPointer}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 function Spot({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -1483,7 +1503,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
                     const on = picked.includes(it.name);
                     return (
                       <Reveal key={`${ti}-${i}-${it.name}`} from="zoom" delay={i * 110} className="h-full">
-                        <Tilt max={10} className="h-full"><div className="pv-card pv-lift group flex h-full gap-4 p-3.5">
+                        <SpotlightCard className="h-full overflow-hidden rounded-[calc(var(--radius)*1.1)]"><div className="pv-card pv-lift group flex h-full gap-4 p-3.5">
                           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[1.1rem]"><img src={gallery[(ti + i) % gallery.length]} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /></div>
                           <div className="flex min-w-0 flex-1 flex-col py-0.5">
                             <div className="flex items-start justify-between gap-2"><p className="min-w-0 font-display font-semibold leading-snug">{it.name}</p><span className="pv-price shrink-0 rounded-full bg-primary/10 px-2.5 py-1 font-display text-xs font-bold text-primary">{it.price}</span></div>
@@ -1492,7 +1512,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
                               <button type="button" aria-pressed={on} aria-label={on ? `Rimuovi ${it.name} dalla prenotazione` : `Aggiungi ${it.name} alla prenotazione`} onClick={() => togglePick(it.name)} className={`pv-add-pill ${on ? "pv-add-pill-on" : ""}`}>{on ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}{on ? "Aggiunto" : "Aggiungi"}</button>
                             </div>
                           </div>
-                        </div></Tilt>
+                        </div></SpotlightCard>
                       </Reveal>
                     );
                   })}
@@ -1774,19 +1794,24 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       )}
 
       {/* STICKY MOBILE */}
-      <div className={`pv-sticky-actions fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 gap-2 border-t bg-background p-3 pv-md:hidden ${design.id === "editorial" ? "pv-editorial-actions" : ""}`}>
+      <motion.div
+        className={`pv-sticky-actions fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 gap-2 border-t bg-background p-3 pv-md:hidden ${design.id === "editorial" ? "pv-editorial-actions" : ""}`}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 30, delay: 0.12 }}
+      >
         {design.id === "editorial" ? (
           <>
-            <Button variant="outline" onClick={() => (page === "home" && document.getElementById("menu") ? jump("menu") : go("menu"))}><UtensilsCrossed strokeWidth={1.75} />{extra.menuTitle}</Button>
-            <Button onClick={book}><CalendarDays strokeWidth={1.75} />Prenota</Button>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}><Button className="w-full" variant="outline" onClick={() => (page === "home" && document.getElementById("menu") ? jump("menu") : go("menu"))}><UtensilsCrossed strokeWidth={1.75} />{extra.menuTitle}</Button></motion.div>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}><Button className="w-full" onClick={book}><CalendarDays strokeWidth={1.75} />Prenota</Button></motion.div>
           </>
         ) : (
           <>
-            {tel ? <Button asChild><a href={`tel:${tel}`}><Phone strokeWidth={1.75} />Chiama</a></Button> : <Button asChild variant="outline"><a href={directions}><Navigation strokeWidth={1.75} />Indicazioni</a></Button>}
-            {wa ? <Button asChild variant="whatsapp"><a href={wa} target="_blank" rel="noreferrer"><MessageCircle strokeWidth={1.75} />WhatsApp</a></Button> : <Button asChild variant="secondary"><a href={directions} target="_blank" rel="noreferrer"><Navigation strokeWidth={1.75} />Mappa</a></Button>}
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>{tel ? <Button className="w-full" asChild><a href={`tel:${tel}`}><Phone strokeWidth={1.75} />Chiama</a></Button> : <Button className="w-full" asChild variant="outline"><a href={directions}><Navigation strokeWidth={1.75} />Indicazioni</a></Button>}</motion.div>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>{wa ? <Button className="w-full" asChild variant="whatsapp"><a href={wa} target="_blank" rel="noreferrer"><MessageCircle strokeWidth={1.75} />WhatsApp</a></Button> : <Button className="w-full" asChild variant="secondary"><a href={directions} target="_blank" rel="noreferrer"><Navigation strokeWidth={1.75} />Mappa</a></Button>}</motion.div>
           </>
         )}
-      </div>
+      </motion.div>
     </div>
     </PreviewScrollContainer.Provider>
     </MotionConfig>

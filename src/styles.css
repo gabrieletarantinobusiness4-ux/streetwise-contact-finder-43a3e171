@@ -644,19 +644,36 @@ html:has(.pv-smooth) { scroll-behavior: smooth; }
 .pv-mobile .pv-hero-badge, .pv-mobile.pv-glass-bg .pv-hero-ghost { backdrop-filter: none; }
 .pv-mobile .pv-hero-badge { background: color-mix(in oklab, var(--preview-shade) 74%, transparent); }
 .pv-mobile.pv-glass-bg .pv-cta:hover { transform: none; }
+.pv-spotlight-card { position: relative; isolation: isolate; }
+.pv-spotlight-card::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--pv-spot-x, 50%) var(--pv-spot-y, 50%), color-mix(in oklab, var(--primary) 16%, transparent), transparent 48%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.pv-spotlight-card > * { position: relative; z-index: 1; }
+.pv-spotlight-card:focus-within::before { opacity: 1; }
+@media (hover: hover) {
+  .pv-spotlight-card:hover::before { opacity: 1; }
+}
 .pv-mobile .pv-sticky-actions {
   left: 0.75rem;
   right: 0.75rem;
   bottom: calc(0.75rem + env(safe-area-inset-bottom));
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
-  border-radius: 4px;
-  background: color-mix(in oklab, var(--card) 96%, transparent);
-  backdrop-filter: blur(12px);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--card) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
   padding: 0.5rem;
   padding-bottom: 0.5rem;
   box-shadow: 0 20px 46px -18px color-mix(in oklab, var(--preview-shade) 42%, transparent);
 }
-.pv-mobile .pv-sticky-actions :is(a, button) { border-radius: 2px; }
+.pv-mobile .pv-sticky-actions :is(a, button) { border-radius: 0.9rem; }
 .pv-mobile .pv-chat-launcher { bottom: calc(5.5rem + env(safe-area-inset-bottom)); transition: bottom .35s cubic-bezier(.2,.7,.2,1); }
 .pv-mobile .pv-chat-launcher.pv-chat-raised { bottom: calc(10.85rem + env(safe-area-inset-bottom)); }
 .pv-mobile .pv-chat-raised .pv-chat-panel { height: min(24rem, calc(100dvh - 16.5rem - env(safe-area-inset-bottom))); }
