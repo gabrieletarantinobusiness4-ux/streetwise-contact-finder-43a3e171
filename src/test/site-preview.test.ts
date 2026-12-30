@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodePreview, encodePreview, themeFor } from "@/lib/site-preview";
+import { dedicatedFilm, displayPreview, decodePreview, encodePreview, themeFor } from "@/lib/site-preview";
 
 describe("site preview link", () => {
   it("round-trips business data including accents", () => {
@@ -15,5 +15,18 @@ describe("site preview link", () => {
     expect(themeFor("Pizzeria")).toBe("food");
     expect(themeFor("Parrucchieri & Barbieri")).toBe("beauty");
     expect(themeFor("Idraulici")).toBe("craft");
+  });
+});
+
+
+describe("video di apertura", () => {
+  it.each([["Dentisti", "dental"], ["Ristoranti & Pizzerie", "restaurant"], ["Pizzeria", "restaurant"], ["Ristorante", "restaurant"]])("%s usa il filmato dedicato anche nei vecchi link", (category, film) => {
+    expect(dedicatedFilm(category!)).toBe(film);
+    const photos = [{ src: "foto.jpg", by: "autore", url: "foto" }];
+    const encoded = encodePreview({ n: "Studio", c: category!, a: "", t: "Roma", r: 0, v: 0, lat: 0, lng: 0, sx: { photos, q: "", video: { src: "old.mp4", poster: "old.jpg", by: "autore", url: "video" } } });
+    expect(displayPreview(encoded)?.sx).toEqual({ photos, q: "" });
+  });
+  it.each(["Bar", "Palestre", "Nutrizionisti", "Centri Estetici", "Parrucchieri & Barbieri", "Idraulici", "Meccanici & Carrozzerie"])("%s mantiene il proprio video", category => {
+    expect(dedicatedFilm(category)).toBeUndefined();
   });
 });

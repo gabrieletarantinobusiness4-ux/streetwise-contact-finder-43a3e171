@@ -82,6 +82,20 @@ export function decodePreview(s: string): PreviewData | null {
   }
 }
 
+/** Only these categories have their own opening film, independent of the shared theme. */
+export function dedicatedFilm(category: string) {
+  if (/dentist|odontoi/i.test(category)) return "dental";
+  if (/ristorant|pizzeri|trattoria|osteria/i.test(category)) return "restaurant";
+  return undefined;
+}
+
+/** Ignore obsolete stock footage in saved previews without changing the stored lead or its photos. */
+export function displayPreview(encoded: string) {
+  const data = decodePreview(encoded);
+  if (data?.sx?.video && dedicatedFilm(data.c)) delete data.sx.video;
+  return data;
+}
+
 export type PreviewTheme = "food" | "craft" | "beauty" | "health";
 export function themeFor(category: string): PreviewTheme {
   if (/ristorant|pizzeri|bar\b|trattoria|osteria|pub\b|caff/i.test(category)) return "food";
