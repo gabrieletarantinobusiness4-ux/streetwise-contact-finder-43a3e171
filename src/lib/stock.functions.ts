@@ -9,7 +9,7 @@ export const fetchStockMedia = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ category: z.string().trim().min(2).max(100) }).parse(input))
   .handler(async ({ data }) => {
     const key = process.env["PIXABAY_API_KEY"];
-    if (!key) return { media: null, error: null };
+    if (!key) return { media: null, error: "PIXABAY_API_KEY non configurata nei Secrets del server." };
     const { stockFor } = await import("./stock.server");
     try { return { media: await stockFor(stockQuery(data.category), key), error: null }; }
     catch (e) { console.error("Pixabay failed", e); return { media: null, error: "Foto Pixabay non disponibili ora: uso le foto standard." }; }

@@ -538,6 +538,8 @@ function PreviewButton({ lead, label = "Anteprima sito" }: { lead: CrmLead; labe
       needsStock ? stock({ data: { category: lead.category } }) : Promise.resolve(null),
     ]);
     if (sx.status === "fulfilled" && sx.value?.media) patch.stock = sx.value.media;
+    else if (sx.status === "fulfilled" && sx.value?.error) toast.error(sx.value.error);
+    else if (sx.status === "rejected") toast.error("Ricerca foto e video Pixabay non disponibile: uso le immagini standard.");
     if (place.status === "fulfilled" && place.value) patch.place = place.value;
     else if (place.status === "rejected") toast.error("Dettagli OpenStreetMap non disponibili");
     if (ai.status === "fulfilled" && ai.value?.content) patch.aiContent = ai.value.content;
