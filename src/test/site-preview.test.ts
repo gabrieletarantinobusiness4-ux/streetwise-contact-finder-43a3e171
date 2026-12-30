@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedicatedFilm, displayPreview, decodePreview, encodePreview, themeFor } from "@/lib/site-preview";
+import { dedicatedFilm, displayPreview, decodePreview, encodePreview, isPreviewSubpage, themeFor } from "@/lib/site-preview";
 
 describe("site preview link", () => {
   it("round-trips business data including accents", () => {
@@ -8,6 +8,10 @@ describe("site preview link", () => {
   });
   it("rejects garbage links", () => {
     expect(decodePreview("not-valid")).toBeNull();
+  });
+  it("recognizes all supported preview pages", () => {
+    expect(["storia", "menu", "servizi", "team", "contatti"].every(isPreviewSubpage)).toBe(true);
+    expect(isPreviewSubpage("unknown")).toBe(false);
   });
   it("picks a food template for restaurants", () => {
     expect(themeFor("Bar")).toBe("food");

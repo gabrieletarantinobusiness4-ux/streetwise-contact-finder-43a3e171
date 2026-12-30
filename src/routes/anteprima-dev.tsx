@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PreviewPage } from "./anteprima";
-import { encodePreview, type PreviewData } from "@/lib/site-preview";
+import { encodePreview, isPreviewSubpage, type PreviewData } from "@/lib/site-preview";
 import type { PreviewDesignId } from "@/lib/site-engine";
 import food from "@/assets/preview-food.jpg";
 import food2 from "@/assets/preview-food-2.jpg";
@@ -87,7 +87,7 @@ export const Route = createFileRoute("/anteprima-dev")({
   validateSearch: (s: Record<string, unknown>) => ({
     v: typeof s["v"] === "string" ? s["v"] : undefined,
     design: typeof s["design"] === "string" ? s["design"] : undefined,
-    pg: s["pg"] === "storia" || s["pg"] === "menu" ? (s["pg"] as "storia" | "menu") : undefined,
+    pg: isPreviewSubpage(s["pg"]) ? s["pg"] : undefined,
     long: s["long"] === true || s["long"] === 1 || s["long"] === "1" ? true : undefined,
     ai: s["ai"] === true || s["ai"] === 1 || s["ai"] === "1" ? true : undefined,
     embedded: s["embedded"] === true || s["embedded"] === 1 || s["embedded"] === "1" ? true : undefined,

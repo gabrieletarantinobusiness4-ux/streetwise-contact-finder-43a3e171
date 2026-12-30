@@ -9,6 +9,12 @@ export interface StockMedia {
   video?: { src: string; poster: string; by: string; url: string };
 }
 
+export type PreviewSubpage = "storia" | "menu" | "servizi" | "team" | "contatti";
+const PREVIEW_SUBPAGES: PreviewSubpage[] = ["storia", "menu", "servizi", "team", "contatti"];
+export function isPreviewSubpage(value: unknown): value is PreviewSubpage {
+  return typeof value === "string" && PREVIEW_SUBPAGES.includes(value as PreviewSubpage);
+}
+
 /** Minimal business data embedded in the shareable preview link (no server storage, zero cost). */
 export interface PreviewData {
   src?: "osm";

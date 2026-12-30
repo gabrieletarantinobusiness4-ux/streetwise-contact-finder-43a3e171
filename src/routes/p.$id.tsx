@@ -6,6 +6,7 @@ import { isPreviewToken } from "@/lib/short-link";
 import { PreviewPage } from "./anteprima";
 import { trackPreviewOpening } from "@/lib/preview-tracking.functions";
 import { publicPreviewHead } from "@/lib/preview-seo";
+import { isPreviewSubpage } from "@/lib/site-preview";
 
 export const Route = createFileRoute("/p/$id")({
   loader: async ({ params }) => {
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/p/$id")({
   head: ({ loaderData, params }) => publicPreviewHead(loaderData?.preview, params.id),
   staleTime: 0,
   gcTime: 0,
-  validateSearch: (s: Record<string, unknown>) => ({ pg: s['pg'] === 'storia' || s['pg'] === 'menu' ? s['pg'] as 'storia' | 'menu' : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ pg: isPreviewSubpage(s["pg"]) ? s["pg"] : undefined }),
   component: OpenPreview,
   errorComponent: Missing,
   notFoundComponent: Missing,

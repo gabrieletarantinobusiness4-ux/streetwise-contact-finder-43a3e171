@@ -8,7 +8,7 @@ import { PreviewActivation } from "@/components/PreviewActivation";
 import { useSearchAuth } from "@/components/AuthProvider";
 import { ENGINE, previewDesign, calUrl, typebotUrl, socialProof, assistantReply, openStatus, strengths } from "@/lib/site-engine";
 import { planFor, sectionsFor, sectorFor, type InfoBlock, type SectionId } from "@/lib/sectors";
-import { displayPreview, dedicatedFilm, estimateLocalDemand, themeFor, type PreviewTheme } from "@/lib/site-preview";
+import { displayPreview, dedicatedFilm, estimateLocalDemand, isPreviewSubpage, themeFor, type PreviewSubpage, type PreviewTheme } from "@/lib/site-preview";
 import food from "@/assets/preview-food.jpg";
 import beauty from "@/assets/preview-beauty.jpg";
 import health from "@/assets/preview-health.jpg";
@@ -257,7 +257,7 @@ export const STORY: Record<PreviewTheme, [string, string][]> = {
 export const Route = createFileRoute("/anteprima")({
   validateSearch: (s: Record<string, unknown>) => ({
     d: typeof s["d"] === "string" ? s["d"] : "",
-    pg: s["pg"] === "storia" || s["pg"] === "menu" ? (s["pg"] as "storia" | "menu") : undefined,
+    pg: isPreviewSubpage(s["pg"]) ? s["pg"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -683,15 +683,15 @@ function shortSummary(text: string | undefined, max = 140): string | undefined {
   return `${head.replace(/\s+\S*$/, "").replace(/[,;:\s]+$/, "")}…`;
 }
 
-export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { encoded: string; pg?: "storia" | "menu" | undefined; publicId?: string | undefined; embedded?: boolean | undefined }) {
+export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { encoded: string; pg?: PreviewSubpage | undefined; publicId?: string | undefined; embedded?: boolean | undefined }) {
   const navigate = useNavigate();
   const scrollContainer = useRef<HTMLElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [rootWidth, setRootWidth] = useState(0);
   const [curtain, setCurtain] = useState(false);
-  const [embeddedPage, setEmbeddedPage] = useState<"home" | "storia" | "menu">("home");
+  const [embeddedPage, setEmbeddedPage] = useState<"home" | PreviewSubpage>("home");
   const page = embedded ? embeddedPage : pg ?? "home";
-  const go = (to: "home" | "storia" | "menu", hash?: string) => {
+  const go = (to: "home" | PreviewSubpage, hash?: string) => {
     if (to === page && !hash) return;
     setCurtain(true);
     setTimeout(() => {
@@ -900,7 +900,17 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
   const menuNavLabel = sectionLinks.some(([label]) => label.toLowerCase() === extra.menuTitle.toLowerCase())
     ? "Listino e prezzi"
     : extra.menuTitle;
-  const links: [string, () => void][] = [["Home", () => jump()], ...sectionLinks, [menuNavLabel, () => { setMenuOpen(false); go("menu"); }], ["La nostra storia", () => { setMenuOpen(false); go("storia"); }], ["Contattaci", () => jump("contatti")]];
+  const coreSectionLabels = new Set(["servizi", "team", "il team", "chi siamo", "la nostra storia", "storia"]);
+  const customSectionLinks = sectionLinks.filter(([label]) => !coreSectionLabels.has(label.toLowerCase()));
+  const links: [string, () => void][] = [
+    ["Home", () => jump()],
+    ["Servizi", () => { setMenuOpen(false); go("servizi"); }],
+    ["Team", () => { setMenuOpen(false); go("team"); }],
+    [menuNavLabel, () => { setMenuOpen(false); go("menu"); }],
+    ["La nostra storia", () => { setMenuOpen(false); go("storia"); }],
+    ["Contatti", () => { setMenuOpen(false); go("contatti"); }],
+    ...customSectionLinks,
+  ];
   const slides = Array.from({ length: Math.max(4, gallery.length) }, (_, i) => ({ src: gallery[i % gallery.length]!, title: copy.services[i % copy.services.length] ?? data.n }));
   const heroFacts = (data.v > 0 || live || todayHours) && (
     <div className="pv-drop mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-preview-hero/90">
@@ -1348,6 +1358,17 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
   };
+  const teamBlock = order.find((item): item is InfoBlock => typeof item !== "string" && item.id === "team");
+  const subpageHero = (eyebrow: string, title: string, imageIndex: number) => (
+    <section data-pv-hero className="relative isolate flex min-h-[58vh] items-end overflow-hidden px-5 pb-16 pt-36 text-preview-hero pv-md:pb-24">
+      <img src={gallery[imageIndex % gallery.length]} alt="" referrerPolicy="no-referrer" className="pv-kenburns absolute inset-0 -z-10 h-full w-full object-cover" />
+      <div className="pv-media-overlay absolute inset-0 -z-10" />
+      <div className="pv-media-copy mx-auto w-full max-w-5xl">
+        <Eyebrow light>{eyebrow}</Eyebrow>
+        <h1 className="pv-hero-split-title mt-4 font-display text-5xl font-bold pv-md:text-7xl"><SplitTitle text={title} /></h1>
+      </div>
+    </section>
+  );
 
   // Mobile-first default avoids a desktop flash on phones; layout effect measures before paint.
   const width = rootWidth || 390;
@@ -1358,7 +1379,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
     width < 768 ? "pv-mobile" : "",
   ].filter(Boolean).join(" ");
 
-  const headerLinks = links.slice(1, 5);
+  const headerLinks = links.slice(1, 6);
   return (
     <MotionConfig reducedMotion="user">
     <PreviewScrollContainer.Provider value={embedded ? scrollContainer : undefined}>
@@ -1393,7 +1414,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
             <button type="button" aria-label="Chiudi menu" onClick={() => setMenuOpen(false)} className="pv-nav-icon grid h-11 w-11 shrink-0 place-items-center rounded-full border border-foreground/12 bg-background"><X strokeWidth={1.75} className="h-5 w-5" /></button>
           </div>
           <ul className="mt-4 grid min-h-0 flex-1 content-start gap-1 overflow-y-auto">
-            {links.slice(0, 6).map(([l, fn], i) => (
+            {links.map(([l, fn], i) => (
               <li key={`${i}-${l}`}>
                 <button type="button" onClick={fn} className="flex w-full items-center justify-between rounded-lg px-2 py-3 text-left font-display text-xl font-medium tracking-tight transition hover:bg-muted hover:text-primary">
                   <span className="truncate">{l}</span>
@@ -1480,6 +1501,37 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
             ))}
             <p className="text-center text-xs text-muted-foreground">{ai ? "Prezzi indicativi: li confermiamo insieme." : "Voci e prezzi di esempio: il listino vero lo inseriamo insieme."}</p>
           </div>
+        </div>
+      ) : page === "servizi" ? (
+        <div key="servizi" className="pv-page-in relative z-10">
+          {subpageHero("Servizi", ttl("services", 0, "Cosa facciamo"), 1)}
+          {blocks.services}
+          {blocks.perks}
+        </div>
+      ) : page === "team" ? (
+        <div key="team" className="pv-page-in relative z-10">
+          {subpageHero("Il team", teamBlock ? fill(teamBlock.title) : `Le persone dietro ${data.n}`, 2)}
+          {teamBlock ? info(teamBlock) : (
+            <section aria-label="Il team" className="mx-auto max-w-5xl px-5 py-16 pv-md:py-24">
+              <p className="mx-auto mb-10 max-w-2xl text-center text-base leading-relaxed text-muted-foreground">Un primo sguardo a chi ti accoglie e si occupa del tuo servizio.</p>
+              <div className="grid gap-4 pv-sm:grid-cols-3">
+                {STAFF[theme].map(([title, text]) => (
+                  <article key={title} className="pv-card p-6">
+                    <Users strokeWidth={1.5} className="h-6 w-6 text-primary" />
+                    <h2 className="mt-5 font-display text-xl font-semibold tracking-tight">{title}</h2>
+                    <p className="pv-prose mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-8 text-center text-xs text-muted-foreground">Nomi e ruoli sono da personalizzare con l’attività.</p>
+            </section>
+          )}
+        </div>
+      ) : page === "contatti" ? (
+        <div key="contatti" className="pv-page-in relative z-10">
+          {subpageHero("Contatti", ttl("contacts", 0, "Come raggiungerci"), 3)}
+          {blocks.hours}
+          {blocks.contacts}
         </div>
       ) : (<div key="home" className="pv-page-in">
       {/* HERO: video fissato a schermo intero, riprodotto indipendentemente dallo scroll */}

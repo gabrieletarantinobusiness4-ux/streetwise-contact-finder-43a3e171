@@ -13,6 +13,18 @@ describe("site export", () => {
     expect(out).toContain("export default PreviewPage;");
   });
 
+  it("keeps every preview page available in exported hash navigation", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode("image").buffer })));
+    const { blob } = await buildSiteZip("Studio Rossi", "encoded-data");
+    const zip = await JSZip.loadAsync(blob);
+    const router = await zip.file("src/router.tsx")!.async("string");
+    expect(router).toContain('"servizi"');
+    expect(router).toContain('"team"');
+    expect(router).toContain('"contatti"');
+    expect(router).toContain('"/" + o.search.pg');
+    vi.unstubAllGlobals();
+  });
+
   it("keeps the lost-revenue pitch out of the client site", () => {
     const out = standalonePage(readFileSync("src/routes/anteprima.tsx", "utf8"));
     expect(out).not.toContain("Clienti persi senza sito");
