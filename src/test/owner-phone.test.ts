@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractOwnerPhones } from '@/lib/contact-extract';
+import { extractContacts, extractOwnerPhones } from '@/lib/contact-extract';
 import { bestWhatsappPhone, whatsappUrl, type Lead } from '@/lib/leads-data';
 
 const base = { id: 'x', name: 'Pizzeria Test', city: 'Roma', category: 'Pizzerie', address: 'Via Roma 1', lat: 0, lng: 0, rating: 4.5, reviews: 20 } as unknown as Lead;
@@ -7,6 +7,7 @@ const base = { id: 'x', name: 'Pizzeria Test', city: 'Roma', category: 'Pizzerie
 describe('owner phone', () => {
   it('finds a phone written next to the owner name', () => {
     expect(extractOwnerPhones('Il titolare Mario Rossi risponde al 333 1234567.', 'Mario Rossi')).toContain('3331234567');
+    expect(extractContacts('Il Titolare Mario Rossi risponde al 333 1234567.', []).ownerPhones).toContain('3331234567');
   });
   it('WhatsApp prefers the owner mobile over the business phone', () => {
     const l = { ...base, phone: '+39 06 1234567', ownerPhones: ['3471112223'] };

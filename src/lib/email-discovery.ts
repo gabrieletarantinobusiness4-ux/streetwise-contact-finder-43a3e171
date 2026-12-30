@@ -7,6 +7,8 @@ export interface EmailDiscoveryResult {
   found: FoundEmail[];
   attempts: ProviderAttempt[];
   retryable: boolean;
+  ownerPhones?: string[];
+  ownerPhoneSources?: Record<string, string>;
 }
 
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();

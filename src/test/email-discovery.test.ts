@@ -13,6 +13,42 @@ describe('no-card email discovery', () => {
     expect(emailsInResults(results)).toEqual([{ email: 'info@pizzeriabella.it', source: 'https://pizzeriabella.it/contatti' }]);
   });
 
+  it('returns an owner mobile only when a public result links it to the proprietor', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(JSON.stringify({
+      results: [{
+        url: 'https://pizzeriabella.it/chi-siamo',
+        title: 'Pizzeria Bella Palermo - Chi siamo',
+        content: 'Il titolare Mario Rossi risponde al 333 1234567 per informazioni.',
+      }],
+    }), { status: 200 }));
+    const result = await discoverWebEmails(
+      { name: 'Pizzeria Bella', city: 'Palermo', findOwnerPhone: true },
+      {},
+      fetcher,
+    );
+    expect(result.ownerPhones).toEqual(['3331234567']);
+    expect(result.ownerPhoneSources).toEqual({ '3331234567': 'https://pizzeriabella.it/chi-siamo' });
+  });
+
+  it('reads the public result page when its search snippet omits the owner mobile', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        results: [{
+          url: 'https://pizzeriabella.it/chi-siamo-titolare',
+          title: 'Pizzeria Bella Palermo - Chi siamo',
+          content: 'La nostra storia e il nostro locale.',
+        }],
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response('<p>Titolare Mario Rossi, cellulare 333 1234567</p>', { status: 200 }));
+    const result = await discoverWebEmails(
+      { name: 'Pizzeria Bella', city: 'Palermo', findOwnerPhone: true },
+      {},
+      fetcher,
+    );
+    expect(result.ownerPhones).toEqual(['3331234567']);
+    expect(result.ownerPhoneSources).toEqual({ '3331234567': 'https://pizzeriabella.it/chi-siamo-titolare' });
+  });
+
   it('accepts a shortened directory title while rejecting another business', () => {
     const tripadvisor = { url: 'https://www.tripadvisor.com/Restaurant_Review-Mercato_Maqueda', title: 'MERCATO MAQUEDA - CUCINA & VINO, Palermo', content: 'Email (sanbon26@yahoo.it)' };
     expect(isLeadResult(tripadvisor, 'Mercato Maqueda Cucina Pizza e Vino')).toBe(true);

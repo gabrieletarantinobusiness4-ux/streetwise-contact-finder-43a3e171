@@ -81,14 +81,14 @@ export function extractContacts(text: string, links: string[]): ContactInfo {
         .filter(isPlausiblePhone),
     ),
   ].slice(0, 5);
-  const owner = text.match(/\b(?:titolare|proprietario|fondatore|owner|chef)\s*[:\-–]?\s*([A-Z][a-zà-ù]+\s+[A-Z][a-zà-ù]+)/)?.[1];
+  const owner = text.match(/\b(?:[Tt]itolare|[Pp]roprietario|[Ff]ondatore|[Oo]wner|[Cc]hef)\s*[:-–]?\s*([A-Z][a-zà-ù]+\s+[A-Z][a-zà-ù]+)/)?.[1];
   return {
     emails,
     phones,
     ownerPhones: extractOwnerPhones(text, owner),
     facebook: pickSocial(links, "facebook.com") ?? pickSocial(links, "fb.com"),
     instagram: pickSocial(links, "instagram.com"),
-    linkedin: links.find((l) => /^https:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\/(in|company)\/[^\/?#]+/i.test(l)),
+    linkedin: links.find((l) => /^https:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\/(in|company)\/[^/?#]+/i.test(l)),
     owner,
   };
 }

@@ -19,6 +19,12 @@ export function ContactDiscovery({ lead, onUpdate }: { lead: Lead; onUpdate: (pa
         {phones.map(({ p: phone, owner }) => <div key={phone} className="flex min-w-0 items-center gap-2">
           <a href={`tel:+39${phone}`} className="flex min-w-0 items-center gap-1.5 hover:underline"><Phone className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{phone}</span></a>
           <span className={`rounded px-1.5 py-0.5 text-xs ${owner ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>{owner ? 'Titolare' : 'Attività'}</span>
+          {owner && lead.ownerPhoneSources?.[phone] && (() => {
+            try {
+              const source = new URL(lead.ownerPhoneSources[phone]!);
+              return source.protocol === 'https:' ? <a href={source.href} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:underline">Fonte</a> : null;
+            } catch { return null; }
+          })()}
           <Button asChild variant="ghost" size="icon" className="ml-auto shrink-0" title="Apri WhatsApp — disponibilità non verificata"><a href={whatsappUrl({ ...lead, ownerPhones: [], extraPhones: [], phone: `+39${phone}` })} target="_blank" rel="noreferrer" aria-label={`Apri WhatsApp per ${phone}`}><MessageCircle /></a></Button>
         </div>)}
         {lead.emails?.map((email) => <a key={email} href={`mailto:${email}`} className="flex min-w-0 items-center gap-1.5 hover:underline"><Mail className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{email}</span>{lead.emailSources?.[email] && <span className="shrink-0 text-xs text-muted-foreground">· fonte: {(() => { try { return new URL(lead.emailSources[email] ?? '').hostname.replace(/^www\./, ''); } catch { return lead.emailSources[email]; } })()}</span>}</a>)}

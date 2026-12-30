@@ -5,6 +5,7 @@ import { discordInteractionSchema, privateDiscordChannel, requireDiscordApprover
 import { verifyDiscordSignature } from './discord-signature.server';
 import { requireEmailAccess } from './email-message';
 import { rejectDraft, rewriteDraft, sendApproved, type Approval } from './agent.server';
+import { bestWhatsappPhone, CATEGORIES, whatsappSafe, whatsappUrl, type Category, type Lead } from './leads-data';
 
 type Admin = SupabaseClient<Database>;
 const GATEWAY = 'https://connector-gateway.lovable.dev/discord';
@@ -28,14 +29,53 @@ async function discord<T>(path: string, method = 'GET', body?: unknown): Promise
 
 interface Application { id: string; name: string; verify_key: string; owner?: { id: string }; interactions_endpoint_url: string | null }
 export const discordApplication = () => discord<Application>('oauth2/applications/@me');
-const version = (a: Approval) => createHash('sha256').update(JSON.stringify([a.subject, a.body, a.recipient, a.preview_url])).digest('hex').slice(0, 12);
-const button = (a: Approval, action: string, label: string, style: number) => ({ type: 2, style, label, custom_id: `lh:${action}:${a.id}:${version(a)}` });
-function draftMessage(a: Approval) {
+const version = (a: Pick<Approval, 'subject' | 'body' | 'recipient' | 'preview_url'>) => createHash('sha256').update(JSON.stringify([a.subject, a.body, a.recipient, a.preview_url])).digest('hex').slice(0, 12);
+const button = (a: Pick<Approval, 'id' | 'subject' | 'body' | 'recipient' | 'preview_url'>, action: string, label: string, style: number) => ({ type: 2, style, label, custom_id: `lh:${action}:${a.id}:${version(a)}` });
+
+function whatsappLead(value: unknown, approval: Pick<Approval, 'lead_id' | 'lead_name'>): Lead | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const data = value as Record<string, unknown>;
+  if (typeof data['category'] !== 'string' || !CATEGORIES.includes(data['category'] as Category)) return undefined;
+  const phoneList = (value: unknown) => Array.isArray(value) ? value.filter((phone): phone is string => typeof phone === 'string') : [];
+  const source = data['source'];
+  return {
+    id: approval.lead_id,
+    name: approval.lead_name,
+    category: data['category'] as Category,
+    address: typeof data['address'] === 'string' ? data['address'] : '',
+    city: typeof data['city'] === 'string' ? data['city'] : '',
+    lat: typeof data['lat'] === 'number' ? data['lat'] : 0,
+    lng: typeof data['lng'] === 'number' ? data['lng'] : 0,
+    rating: typeof data['rating'] === 'number' ? data['rating'] : 0,
+    reviews: typeof data['reviews'] === 'number' ? data['reviews'] : 0,
+    ...(typeof data['phone'] === 'string' ? { phone: data['phone'] } : {}),
+    ...(typeof data['whatsapp'] === 'string' ? { whatsapp: data['whatsapp'] } : {}),
+    ...(typeof data['owner'] === 'string' ? { owner: data['owner'] } : {}),
+    ...(typeof data['messageVariant'] === 'number' ? { messageVariant: data['messageVariant'] } : {}),
+    ...(source === 'osm' || source === 'pg' || source === 'apify' ? { source } : {}),
+    ...(phoneList(data['ownerPhones']).length ? { ownerPhones: phoneList(data['ownerPhones']) } : {}),
+    ...(phoneList(data['extraPhones']).length ? { extraPhones: phoneList(data['extraPhones']) } : {}),
+  };
+}
+
+export function discordDraftMessage(
+  a: Pick<Approval, 'id' | 'subject' | 'body' | 'recipient' | 'preview_url' | 'lead_id' | 'lead_name'>,
+  lead?: Lead,
+) {
   const parts = a.body.match(/[\s\S]{1,3900}/g) ?? [''];
+  const whatsapp = lead ? whatsappSafe(lead) : undefined;
+  const best = lead ? bestWhatsappPhone(lead) : undefined;
+  const waUrl = whatsapp && lead ? whatsappUrl(lead, a.preview_url) : undefined;
   return { content: `Email da approvare · ${a.lead_name}`.slice(0, 2000), allowed_mentions: { parse: [] },
     embeds: parts.map((description, i) => ({ title: i === 0 ? a.subject : 'Email · continua', description,
       ...(i === 0 ? { fields: [{ name: 'Destinatario', value: a.recipient }, { name: 'Anteprima', value: a.preview_url }] } : {}) })),
-    components: [{ type: 1, components: [button(a, 's', 'Approva e invia (Brevo)', 3), button(a, 'g', 'Invia da Gmail', 1), button(a, 'w', 'Chiedi modifica', 2), button(a, 'r', 'Rifiuta', 4)] }],
+    components: [{ type: 1, components: [
+      button(a, 's', 'Approva e invia (Brevo)', 3),
+      button(a, 'g', 'Invia da Gmail', 1),
+      button(a, 'w', 'Chiedi modifica', 2),
+      button(a, 'r', 'Rifiuta', 4),
+      ...(waUrl ? [{ type: 2, style: 5, label: best?.owner ? 'WhatsApp · titolare' : 'Manda su WhatsApp', url: waUrl }] : []),
+    ] }],
   };
 }
 
@@ -47,9 +87,12 @@ export async function notifyDiscord(admin: Admin, a: Approval) {
     // Recheck the destination before exposing any lead data.
     const channel = await discord<{ type: number; guild_id?: string; permission_overwrites?: { id: string; type: number; deny?: string }[] }>(`channels/${link.channel_id}`);
     if (!privateDiscordChannel(channel)) throw new Error('Il canale Discord deve essere privato.');
+    const { data: leadRow, error: leadError } = await admin.from('crm_leads').select('data').eq('user_id', a.user_id).eq('lead_id', a.lead_id).maybeSingle();
+    if (leadError) console.error('Discord lead read', leadError);
+    const lead = whatsappLead(leadRow?.data, a);
     const message = a.discord_message_id
-      ? await discord<{ id: string }>(`channels/${link.channel_id}/messages/${a.discord_message_id}`, 'PATCH', draftMessage(a))
-      : await discord<{ id: string }>(`channels/${link.channel_id}/messages`, 'POST', draftMessage(a));
+      ? await discord<{ id: string }>(`channels/${link.channel_id}/messages/${a.discord_message_id}`, 'PATCH', discordDraftMessage(a, lead))
+      : await discord<{ id: string }>(`channels/${link.channel_id}/messages`, 'POST', discordDraftMessage(a, lead));
     const { error: saveError } = await admin.from('ai_approvals').update({ discord_message_id: message.id }).eq('id', a.id).eq('user_id', a.user_id).eq('status', 'pending');
     if (saveError) throw new Error('Non riesco a collegare la bozza al messaggio.');
     return true;

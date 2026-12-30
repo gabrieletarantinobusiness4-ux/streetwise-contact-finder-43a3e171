@@ -1,16 +1,26 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { discordInteractionSchema, privateDiscordChannel, requireDiscordApprover, requireDiscordVersion } from '@/lib/discord-data';
 import { verifyDiscordSignature } from '@/lib/discord-signature.server';
-import { discordWebhook } from '@/lib/discord.server';
+import { discordDraftMessage, discordWebhook } from '@/lib/discord.server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { createHash } from 'node:crypto';
 import { sendApproved } from '@/lib/agent.server';
+import type { Lead } from '@/lib/leads-data';
 
 vi.mock('@/lib/agent.server', () => ({ sendApproved: vi.fn(), rejectDraft: vi.fn(), rewriteDraft: vi.fn() }));
 
 const owner = '1585825270294904907', channel = '1585826416505917462';
 const interaction = { id: channel, application_id: channel, type: 3, token: 'test-token', channel_id: channel, member: { user: { id: owner } } };
+const approval = {
+  id: '12345678-1234-1234-1234-123456789abc',
+  lead_id: 'lead-1',
+  lead_name: 'Pizzeria Bella',
+  subject: 'Bozza sito',
+  body: 'Email di esempio.',
+  recipient: 'info@example.test',
+  preview_url: 'https://example.test/p/preview',
+};
 const hex = (v: ArrayBuffer) => Array.from(new Uint8Array(v), b => b.toString(16).padStart(2, '0')).join('');
 async function signed(body: string, timestamp = Math.floor(Date.now() / 1000).toString()) {
   const pair = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']) as CryptoKeyPair;
@@ -21,6 +31,30 @@ async function signed(body: string, timestamp = Math.floor(Date.now() / 1000).to
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 describe('Discord approval rules', () => {
+  it('adds a WhatsApp link button with the owner mobile and preview when available', () => {
+    const lead: Lead = {
+      id: 'lead-1', name: 'Pizzeria Bella', category: 'Ristoranti & Pizzerie',
+      address: 'Via Roma 1', city: 'Palermo', lat: 0, lng: 0, rating: 4.5, reviews: 20,
+      phone: '091 1234567', ownerPhones: ['3331234567'],
+    };
+    const message = discordDraftMessage(approval, lead);
+    const waButton = message.components[0]?.components.find((component) => 'url' in component);
+    expect(waButton).toMatchObject({ type: 2, style: 5, label: 'WhatsApp · titolare' });
+    expect(new URL(waButton?.url ?? '').pathname).toBe('/393331234567');
+    expect(decodeURIComponent(new URL(waButton?.url ?? '').searchParams.get('text') ?? '')).toContain(approval.preview_url);
+  });
+  it('omits the WhatsApp button when the lead has no usable phone number', () => {
+    const message = discordDraftMessage(approval);
+    expect(message.components[0]?.components).toHaveLength(4);
+  });
+  it('does not offer WhatsApp for a landline without a published WhatsApp contact', () => {
+    const lead: Lead = {
+      id: 'lead-1', name: 'Pizzeria Bella', category: 'Ristoranti & Pizzerie',
+      address: 'Via Roma 1', city: 'Palermo', lat: 0, lng: 0, rating: 4.5, reviews: 20,
+      phone: '091 1234567',
+    };
+    expect(discordDraftMessage(approval, lead).components[0]?.components).toHaveLength(4);
+  });
   it('only the connected owner in the connected channel can approve', () => {
     const link = { channel_id: channel, approver_id: owner };
     expect(() => requireDiscordApprover(link, interaction)).not.toThrow();

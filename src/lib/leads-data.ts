@@ -53,6 +53,8 @@ export interface Lead {
   emailLookupComplete?: boolean;
   extraPhones?: string[];
   ownerPhones?: string[];
+  ownerPhoneSources?: Record<string, string>;
+  ownerPhoneCheckedAt?: string;
   // Number the directory listing publishes as a WhatsApp contact (verified by the listing itself).
   whatsapp?: string;
   facebook?: string;

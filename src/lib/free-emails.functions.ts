@@ -14,6 +14,8 @@ export const findLeadEmailsFree = createServerFn({ method: 'POST' })
     facebook: z.string().max(300).optional(),
     instagram: z.string().max(300).optional(),
     website: z.string().url().max(500).optional(),
+    owner: z.string().trim().max(120).optional(),
+    findOwnerPhone: z.boolean().optional(),
     skipProviders: z.array(z.string().max(80)).max(12).optional(),
   }).parse(input))
   .handler(async ({ data, context }) => {

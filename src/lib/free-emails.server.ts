@@ -1,4 +1,5 @@
 import { extractPublishedEmails, type FoundEmail } from './free-emails';
+import { extractContacts, extractOwnerPhones } from './contact-extract';
 import { readPgDetails } from './pg-details.server';
 import { PG_LISTING_URL } from './pg-data';
 import {
@@ -8,7 +9,7 @@ import {
 } from './email-discovery';
 
 const UA = 'Mozilla/5.0 (compatible; LeadHunter/1.0; +https://streetwise-contact-finder.lovable.app)';
-const cache = new Map<string, { expires: number; value: string[]; ok: boolean }>();
+const cache = new Map<string, { expires: number; value: string[]; ownerPhones: string[]; ok: boolean }>();
 
 type Fetcher = typeof fetch;
 interface DiscoveryKeys {
@@ -22,24 +23,48 @@ interface DiscoveryKeys {
   scraperApiKey?: string | undefined;
 }
 interface ProviderResponse { response: Response; body: unknown }
-interface DiscoveryInput { name: string; city: string; category?: string | undefined; website?: string | undefined; skipProviders?: string[] | undefined }
+interface DiscoveryInput { name: string; city: string; category?: string | undefined; website?: string | undefined; owner?: string | undefined; findOwnerPhone?: boolean | undefined; skipProviders?: string[] | undefined }
+interface PublicPageContacts { emails: string[]; ownerPhones: string[]; ok: boolean }
 
-async function directPage(url: string, fetcher: Fetcher = fetch): Promise<{ emails: string[]; ok: boolean }> {
-  const hit = cache.get(url); if (hit && hit.expires > Date.now()) return { emails: hit.value, ok: hit.ok };
+const visibleText = (html: string) => html
+  .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;|&#160;/gi, ' ')
+  .replace(/&amp;/gi, '&')
+  .replace(/&(?:#x([0-9a-f]+)|#(\d+));/gi, (_, hex: string | undefined, dec: string | undefined) => {
+    const code = Number.parseInt(hex ?? dec ?? '', hex ? 16 : 10);
+    return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
+  })
+  .replace(/\s+/g, ' ');
+
+function publicOwnerContacts(text: string, owner?: string): string[] {
+  const contacts = extractContacts(text, []);
+  return [...new Set([
+    ...contacts.ownerPhones,
+    ...(owner ? extractOwnerPhones(text, owner) : []),
+  ])].slice(0, 3);
+}
+
+async function directPage(url: string, fetcher: Fetcher = fetch, owner?: string): Promise<PublicPageContacts> {
+  const cacheKey = owner ? `${url}\n${owner}` : url;
+  const hit = cache.get(cacheKey); if (hit && hit.expires > Date.now()) return { emails: hit.value, ownerPhones: hit.ownerPhones, ok: hit.ok };
   let value: string[] = [];
+  let ownerPhones: string[] = [];
   let ok = false;
   try {
     const safe = publicHttpsUrl(url);
     if (!safe) return { emails: [], ok: false };
     const res = await fetcher(safe, { headers: { 'User-Agent': UA, 'Accept-Language': 'it-IT' }, signal: AbortSignal.timeout(12000), redirect: 'manual' });
     if (res.ok) {
-      value = extractPublishedEmails((await res.text()).slice(0, 600000));
+      const html = (await res.text()).slice(0, 600000);
+      value = extractPublishedEmails(html);
+      ownerPhones = publicOwnerContacts(visibleText(html), owner);
       ok = true;
     }
   } catch { /* unreachable page: another reader will try */ }
   if (cache.size >= 500) { const k = cache.keys().next().value; if (k) cache.delete(k); }
-  cache.set(url, { value, ok, expires: Date.now() + 86400000 });
-  return { emails: value, ok };
+  cache.set(cacheKey, { value, ownerPhones, ok, expires: Date.now() + 86400000 });
+  return { emails: value, ownerPhones, ok };
 }
 
 async function pageEmails(url: string): Promise<string[]> { return (await directPage(url)).emails; }
@@ -259,7 +284,7 @@ export async function discoverWebEmails(
   fetcher: Fetcher = fetch,
 ): Promise<EmailDiscoveryResult> {
   const attempts: ProviderAttempt[] = [];
-  const query = `"${d.name.replace(/"/g, '')}" ${d.city} ${d.category ?? ''} email contatti`;
+  const query = `"${d.name.replace(/"/g, '')}" ${d.owner ? `"${d.owner.replace(/"/g, '')}"` : ''} ${d.city} ${d.category ?? ''} email contatti${d.findOwnerPhone ? ' titolare cellulare telefono' : ''}`;
   let results: SearchResult[] = [];
   let searchSucceeded = false;
   const skipped = new Set(d.skipProviders ?? []);
@@ -281,13 +306,22 @@ export async function discoverWebEmails(
   }
 
   let found = emailsInResults(results);
+  const ownerPhoneSources: Record<string, string> = {};
+  const addOwnerPhones = (phones: string[], source: string) => {
+    for (const phone of phones) ownerPhoneSources[phone] ??= source;
+  };
+  for (const result of results) {
+    const text = `${result.title}\n${result.content}`;
+    addOwnerPhones(publicOwnerContacts(text, d.owner), result.url);
+  }
   let successfulPageReads = 0;
-  if (!found.length) {
+  if (!found.length || (d.findOwnerPhone && !Object.keys(ownerPhoneSources).length)) {
     for (const result of results.slice(0, 3)) {
-      const page = await directPage(result.url, fetcher);
+      const page = await directPage(result.url, fetcher, d.owner);
       if (page.ok) successfulPageReads++;
       found.push(...page.emails.map(email => ({ email, source: result.url })));
-      if (found.length) break;
+      addOwnerPhones(page.ownerPhones, result.url);
+      if (found.length && (!d.findOwnerPhone || Object.keys(ownerPhoneSources).length)) break;
     }
   }
   if (!found.length) {
@@ -321,11 +355,11 @@ export async function discoverWebEmails(
 
   found = unique(found);
   const retryable = !found.length && (!searchSucceeded || (results.length > 0 && successfulPageReads === 0 && attempts.some(a => a.status === 'error' || a.status === 'exhausted')));
-  return { found, attempts, retryable };
+  return { found, attempts, retryable, ownerPhones: Object.keys(ownerPhoneSources), ownerPhoneSources };
 }
 
 export async function findFreeEmails(
-  d: { name: string; city: string; category?: string | undefined; osmId?: string | undefined; listingUrl?: string | undefined; facebook?: string | undefined; instagram?: string | undefined; website?: string | undefined; skipProviders?: string[] | undefined },
+  d: { name: string; city: string; category?: string | undefined; osmId?: string | undefined; listingUrl?: string | undefined; facebook?: string | undefined; instagram?: string | undefined; website?: string | undefined; owner?: string | undefined; findOwnerPhone?: boolean | undefined; skipProviders?: string[] | undefined },
   keys: DiscoveryKeys = {},
 ) {
   const found: FoundEmail[] = [];
@@ -346,15 +380,16 @@ export async function findFreeEmails(
   let ig = social(d.instagram, /(^|\.)instagram\.com$/i);
   if (!ig && d.instagram && /^@?[a-z0-9._]{2,30}$/i.test(d.instagram)) ig = `https://www.instagram.com/${d.instagram.replace(/^@/, '')}/`;
   if (ig) for (const e of await pageEmails(ig)) found.push({ email: e, source: ig });
-  if (found.length) return { ...directory, found: unique(found), attempts: [{ provider: 'OSM / directory / social', status: 'ok' as const }], retryable: false };
+  if (found.length && !d.findOwnerPhone) return { ...directory, found: unique(found), attempts: [{ provider: 'OSM / directory / social', status: 'ok' as const }], retryable: false };
 
   const hunterAttempts: ProviderAttempt[] = [];
   const hunter = (d.skipProviders ?? []).includes('Hunter') ? null : await hunterEmails(d.website, keys, hunterAttempts, fetch);
-  if (hunter?.length) return { ...directory, found: unique(hunter), attempts: hunterAttempts, retryable: false };
+  if (hunter?.length && !d.findOwnerPhone) return { ...directory, found: unique(hunter), attempts: hunterAttempts, retryable: false };
   const discovered = await discoverWebEmails(d, keys, fetch);
   const hunterRetry = !discovered.found.length && hunterAttempts.some(a => a.status === 'error' || a.status === 'exhausted');
   return {
     ...discovered,
+    found: unique([...found, ...(hunter ?? []), ...discovered.found]),
     ...directory,
     retryable: discovered.retryable || hunterRetry,
     attempts: [{ provider: 'OSM / directory / social', status: 'empty' as const }, ...hunterAttempts, ...discovered.attempts],

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { discoverLeadEmailAutomatically, emailLookupInput, type EmailLookupFn } from '@/lib/auto-email';
 import { crm } from '@/lib/crm-store';
 import { recordEmailLookups } from '@/lib/email-scan-quota';
-import type { Lead } from '@/lib/leads-data';
+import { bestWhatsappPhone, type Lead } from '@/lib/leads-data';
 
 const lead: Lead = {
   id: 'pg:auto-email-test', name: 'Pizzeria Automatica', category: 'Ristoranti & Pizzerie',
@@ -33,6 +33,30 @@ describe('automatic email discovery on CRM save', () => {
     const saved = JSON.parse(localStorage.getItem('leadhunter-crm-v1') ?? '[]')[0];
     expect(saved.emails).toEqual(['info@automatica.it']);
     expect(saved.emailSources['info@automatica.it']).toBe(lead.listingUrl);
+  });
+
+  it('searches for a public owner mobile even when the lead already has an email', async () => {
+    const withEmail: Lead = { ...lead, emails: ['info@automatica.it'] };
+    crm.update(lead.id, withEmail);
+    const finder = vi.fn<EmailLookupFn>(async () => ({
+      found: [],
+      attempts: [],
+      retryable: false,
+      ownerPhones: ['3331234567'],
+      ownerPhoneSources: { '3331234567': 'https://automatica.it/chi-siamo' },
+    }));
+    const result = await discoverLeadEmailAutomatically(withEmail, finder);
+    expect(finder.mock.calls[0]?.[0].data.findOwnerPhone).toBe(true);
+    expect(result.patch).toMatchObject({
+      ownerPhones: ['3331234567'],
+      ownerPhoneSources: { '3331234567': 'https://automatica.it/chi-siamo' },
+    });
+    expect(bestWhatsappPhone({ ...withEmail, ...result.patch })).toEqual({ phone: '3331234567', owner: true });
+    expect(result.patch?.ownerPhoneCheckedAt).toBeTruthy();
+  });
+
+  it('does not search for an owner number when the listing already has a WhatsApp contact', () => {
+    expect(emailLookupInput({ ...lead, whatsapp: '3331234567' }).findOwnerPhone).toBeUndefined();
   });
 
   it('does not call providers after the 300-lead daily allowance', async () => {

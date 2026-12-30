@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSearchAuth } from "@/components/AuthProvider";
 import { crm, flushCrmLead, previewLink, useCrm } from "@/lib/crm-store";
-import { discoverLeadEmailAutomatically } from "@/lib/auto-email";
+import { discoverLeadEmailAutomatically, ownerPhoneLookupDue } from "@/lib/auto-email";
 import { findLeadEmailsFree } from "@/lib/free-emails.functions";
 import { prepareAgentEmailsFor } from "@/lib/agent.functions";
 import { generateSiteContent } from "@/lib/ai-content.functions";
@@ -298,6 +298,7 @@ export function AgentRunButton({
 
     const saved: Lead[] = [];
     let foundEmails = 0;
+    let foundOwnerPhones = 0;
     for (let i = 0; i < batch.length; i++) {
       if (cancelled.current || saved.length >= BATCH_SIZE) break;
       let lead = batch[i]!;
@@ -305,14 +306,15 @@ export function AgentRunButton({
       const verified = await verifyDirectory(lead);
       if (!verified) continue;
       lead = verified;
-      setRun({ task: "find", phase: `Salvo e cerco email: ${lead.name}`, done: i, total: batch.length });
+      setRun({ task: "find", phase: `Salvo e cerco contatti pubblici: ${lead.name}`, done: i, total: batch.length });
       crm.add(lead);
       await flushCrmLead(lead.id);
-      if (!lead.emails?.length) {
+      if (!lead.emails?.length || ownerPhoneLookupDue(lead)) {
         const lookup = await discoverLeadEmailAutomatically(lead, findFree);
         if (lookup.patch) {
           lead = { ...lead, ...lookup.patch };
           if (lookup.patch.emails?.length) foundEmails += lookup.patch.emails.length;
+          if (lookup.patch.ownerPhones?.length) foundOwnerPhones += lookup.patch.ownerPhones.length;
           await flushCrmLead(lead.id);
         }
       } else {
@@ -325,7 +327,7 @@ export function AgentRunButton({
       return [];
     }
     toast.success(
-      `${saved.length} nuovi lead salvati nel CRM${foundEmails ? ` · ${foundEmails} email trovate` : ""}${failedReads ? ` · ${failedReads} letture non riuscite` : ""}. Ora controllo le anteprime.`,
+      `${saved.length} nuovi lead salvati nel CRM${foundEmails ? ` · ${foundEmails} email trovate` : ""}${foundOwnerPhones ? ` · ${foundOwnerPhones} cellulari dei titolari trovati` : ""}${failedReads ? ` · ${failedReads} letture non riuscite` : ""}. Ora controllo le anteprime.`,
     );
     return saved;
   };

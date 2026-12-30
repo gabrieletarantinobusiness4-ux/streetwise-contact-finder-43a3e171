@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { WhatsappSafeBadge } from "@/components/WhatsappSafeBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CATEGORIES, distanceKm, hasNoReviews, isHotLead, leadScore, mapsUrl, whatsappSafe, whatsappUrl, type Category, type Lead } from "@/lib/leads-data";
+import { bestWhatsappPhone, CATEGORIES, distanceKm, hasNoReviews, isHotLead, leadScore, mapsUrl, whatsappSafe, whatsappUrl, type Category, type Lead } from "@/lib/leads-data";
 import { crm, useCrm } from "@/lib/crm-store";
 
 import { useServerFn } from "@tanstack/react-start";
@@ -22,7 +22,7 @@ import { useSearchAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { ContactDiscovery } from '@/components/ContactDiscovery';
 import { findLeadEmailsFree } from '@/lib/free-emails.functions';
-import { discoverLeadEmailAutomatically } from '@/lib/auto-email';
+import { discoverLeadEmailAutomatically, ownerPhoneLookupDue } from '@/lib/auto-email';
 import { startApifyLeadSearch, pollApifyLeadSearch } from '@/lib/apify.functions';
 import { readApifyRun, writeApifyRun } from '@/lib/apify-cache';
 import { AgentRunButton } from '@/components/AgentRunButton';
@@ -326,17 +326,19 @@ function LeadCard({ lead, distance, saved, onUpdate }: { lead: Lead; distance: n
   const { user } = useSearchAuth();
   const findFree = useServerFn(findLeadEmailsFree);
   const [autoEmail, setAutoEmail] = useState(false);
+  const whatsappPhone = bestWhatsappPhone(lead);
   const save = async () => {
     const added = crm.add(lead);
-    if (!added && lead.emails?.length) { toast.info("Già presente nel CRM, con email"); return; }
-    toast.success(added ? `${lead.name} salvato nel CRM · ricerca email automatica` : "Riprovo la ricerca email automatica");
+    if (!added && lead.emails?.length && !ownerPhoneLookupDue(lead)) { toast.info("Già presente nel CRM, con email"); return; }
+    toast.success(added ? `${lead.name} salvato nel CRM · ricerca contatti pubblici` : "Riprovo la ricerca dei contatti pubblici");
     if (!user) { toast.info("Accedi per avviare la ricerca email automatica"); return; }
     setAutoEmail(true);
     const result = await discoverLeadEmailAutomatically(lead, findFree);
     if (result.patch) onUpdate(result.patch);
     setAutoEmail(false);
-    if (result.status === 'found') toast.success(`${result.patch?.emails?.length ?? 0} email pubblicata salvata con fonte`);
-    else if (result.status === 'none') toast.info("Nessuna email pubblicata trovata per questo lead");
+    if (result.patch?.ownerPhones?.length) toast.success(`Cellulare pubblico del titolare trovato: ${result.patch.ownerPhones[0]}`);
+    else if (result.status === 'found') toast.success(`${result.patch?.emails?.length ?? 0} email pubblicata salvata con fonte`);
+    else if (result.status === 'none') toast.info(`Nessuna email pubblicata trovata${result.patch?.ownerPhoneCheckedAt ? " né cellulare pubblico del titolare" : ""}`);
     else if (result.status === 'quota') toast.warning("Limite di 300 ricerche email raggiunto: riprende domani");
     else if (result.status === 'retry') toast.warning("Servizi non disponibili: la ricerca riprenderà dal CRM");
   };
@@ -370,8 +372,8 @@ function LeadCard({ lead, distance, saved, onUpdate }: { lead: Lead; distance: n
         <Button asChild variant="outline" size="sm" disabled={!lead.phone}>
           <a href={lead.phone ? `tel:${lead.phone.replace(/\s/g, "")}` : undefined} aria-disabled={!lead.phone}><Phone className="h-4 w-4" />Chiama</a>
         </Button>
-        <Button asChild size="sm" variant="whatsapp" disabled={!lead.phone} title="Disponibilità WhatsApp non verificata">
-          <a href={whatsappUrl(lead)} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />WhatsApp</a>
+        <Button asChild size="sm" variant="whatsapp" disabled={!whatsappPhone} title={whatsappPhone ? "Disponibilità WhatsApp non verificata" : "Nessun numero WhatsApp trovato"}>
+          <a href={whatsappPhone ? whatsappUrl(lead) : undefined} aria-disabled={!whatsappPhone} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />WhatsApp</a>
         </Button>
         <Button size="sm" variant={saved ? "secondary" : "default"} disabled={autoEmail} onClick={() => void save()}>
           {saved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{autoEmail ? "Cerco email…" : saved ? "Salvato" : "CRM"}

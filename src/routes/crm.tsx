@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { crm, flushCrmLead, previewLink, exportCsv, STAGES, useCrm, type CrmLead, type Stage } from "@/lib/crm-store";
-import { mapsUrl, whatsappFollowUpUrl, whatsappSafe, whatsappUrl, type Lead } from "@/lib/leads-data";
+import { bestWhatsappPhone, mapsUrl, whatsappFollowUpUrl, whatsappSafe, whatsappUrl, type Lead } from "@/lib/leads-data";
 import { WhatsappSafeBadge } from "@/components/WhatsappSafeBadge";
 import { MockupButton } from "@/components/MockupButton";
 import { InstagramDmButton } from "@/components/InstagramDmButton";
@@ -350,6 +350,7 @@ function CrmPage() {
 }
 
 function LeadDetail({ lead, stats, onClose }: { lead: CrmLead; stats: PreviewViewStats | undefined; onClose: () => void }) {
+  const whatsappPhone = bestWhatsappPhone(lead);
   return (
     <>
       <SheetHeader>
@@ -372,12 +373,12 @@ function LeadDetail({ lead, stats, onClose }: { lead: CrmLead; stats: PreviewVie
           <Button asChild variant="outline" size="sm" disabled={!lead.phone}>
             <a href={lead.phone ? `tel:${lead.phone.replace(/\s/g, "")}` : undefined}><Phone className="h-4 w-4" />{lead.phone ?? "No tel."}</a>
           </Button>
-          <Button asChild variant="whatsapp" size="sm" disabled={!lead.phone}>
-            <a href={lead.phone ? whatsappUrl(lead, previewUrl(lead)) : undefined} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />WhatsApp</a>
+          <Button asChild variant="whatsapp" size="sm" disabled={!whatsappPhone}>
+            <a href={whatsappPhone ? whatsappUrl(lead, previewUrl(lead)) : undefined} aria-disabled={!whatsappPhone} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />WhatsApp</a>
           </Button>
         </div>
-        <Button asChild variant="outline" size="sm" disabled={!lead.phone}>
-          <a href={lead.phone ? whatsappFollowUpUrl(lead) : undefined} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />Messaggio di follow-up</a>
+        <Button asChild variant="outline" size="sm" disabled={!whatsappPhone}>
+          <a href={whatsappPhone ? whatsappFollowUpUrl(lead) : undefined} aria-disabled={!whatsappPhone} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />Messaggio di follow-up</a>
         </Button>
         <EmailPanel lead={lead} />
         <ClaudeCoach lead={lead} previewUrl={previewUrl(lead)} />
