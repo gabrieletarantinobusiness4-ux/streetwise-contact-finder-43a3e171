@@ -27,6 +27,18 @@ describe('Free OpenStreetMap business data', () => {
   it('returns OSM hours without fabricated photos or reviews', () => {
     expect(osmDetails(business)).toMatchObject({photos:[],reviews:[],hours:['Orari OpenStreetMap: Mo-Sa 18:00-23:00']});
   });
+  it('uses unique secure photos from all OSM image tags on the business lead', () => {
+    const details = osmDetails({ ...business, tags: {
+      image: 'https://example.org/main.jpg',
+      'image:1': 'https://example.org/inside.webp',
+      'image:2': 'https://example.org/main.jpg',
+      'image:3': 'http://example.org/insecure.jpg',
+    } });
+    expect(details.photos).toEqual([
+      'https://example.org/main.jpg',
+      'https://example.org/inside.webp',
+    ]);
+  });
   it('queries a bounded area for the selected category', () => {
     const q = osmSearchQuery({lat:38,lng:13},5,['Idraulici']);
     expect(q).toContain('[craft=plumber](around:5000,38,13)');

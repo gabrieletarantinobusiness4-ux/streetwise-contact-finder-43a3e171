@@ -434,7 +434,7 @@ function ServiceCard({ it, small }: { it: ServiceItem; n?: number; small?: boole
 
 /** Masonry photo wall: tapping a tile opens the shared lightbox. */
 function Mosaic({ photos, onOpen }: { photos: string[]; onOpen: (index: number) => void }) {
-  const tiles = Array.from({ length: 6 }, (_, i) => photos[i % photos.length]!);
+  const tiles = photos.slice(0, 6);
   const spans = ["pv-md:col-span-2 pv-md:row-span-2", "", "", "pv-md:row-span-2", "", "pv-md:col-span-2"];
   return (
     <div className="grid auto-rows-[9rem] grid-cols-2 gap-3 pv-md:auto-rows-[12rem] pv-md:gap-4 pv-md:grid-cols-4">
@@ -931,7 +931,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
     ["Contatti", () => { setMenuOpen(false); go("contatti"); }],
     ...customSectionLinks,
   ];
-  const slides = Array.from({ length: Math.max(4, gallery.length) }, (_, i) => ({ src: gallery[i % gallery.length]!, title: copy.services[i % copy.services.length] ?? data.n }));
+  const slides = gallery.map((src, i) => ({ src, title: copy.services[i % copy.services.length] ?? data.n }));
   const heroFacts = (data.v > 0 || live || todayHours) && (
     <div className="pv-drop mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-preview-hero/90">
       {data.v > 0 && <span className="inline-flex items-center gap-2"><Stars r={data.r} /><span className="font-semibold tabular-nums">{data.r.toFixed(1)}</span><span>· {data.v} recensioni</span></span>}

@@ -35,7 +35,7 @@
 - Preview Prenota opens Cal.com only when configured; otherwise it goes straight to WhatsApp/phone. Fallback sector photos come in pairs ordered by a name hash so similar businesses differ; mobile drops blur/tilt/ken-burns for speed.
 
 - Brevo/Gmail outreach share the lead-email check and email_sends daily cap (sendOutreachEmail.provider).
-- Preview photos: real listings (Apify → Lead.place.photos, OSM image tags) beat sector stock.
+- Preview photos: real listings (Apify → Lead.place.photos, OSM image/image:N tags) beat Pixabay and sector stock.
 - Preview AI instructions are static; facts are untrusted JSON. Optional headline/subheadline/steps preserve old caches.
 - Preview counters are service-only, deduped daily by a server-keyed network fingerprint (no addresses stored), owners excluded.
 - Preview hero: one pinned CinematicHero for all designs (owner choice); AlwaysOnVideo stays muted, unstoppable and plays independently of scroll; videos re-bundled to public/videos in ZIPs. Scroll effects ignore reduced-motion (owner choice) and never set page-wide React state per step.

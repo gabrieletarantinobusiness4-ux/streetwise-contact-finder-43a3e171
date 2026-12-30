@@ -39,10 +39,30 @@ export function safeWebsite(value?: string): string | undefined {
   } catch { return undefined; }
 }
 
+function osmPhotoUrl(value: string): string | undefined {
+  const url = safeWebsite(value.trim());
+  if (!url?.startsWith("https://")) return undefined;
+  return /\.(?:jpe?g|png|webp|avif)(?:$|[?#])/i.test(url) ? url : undefined;
+}
+
+/** Public images explicitly attached to the OSM business listing. */
+function osmPhotos(tags: Record<string, string>): string[] {
+  const imageTags = Object.keys(tags)
+    .filter((key) => /^image(?::\d+)?$/i.test(key))
+    .sort((a, b) => {
+      if (a.toLowerCase() === "image") return -1;
+      if (b.toLowerCase() === "image") return 1;
+      return Number(a.split(":")[1]) - Number(b.split(":")[1]);
+    });
+  const values = [
+    ...imageTags.flatMap((key) => (tags[key] ?? "").split(";")),
+  ];
+  return [...new Set(values.map(osmPhotoUrl).filter((url): url is string => !!url))].slice(0, 6);
+}
+
 export function osmDetails(e: OsmElement): PlaceDetails {
   const t = e.tags ?? {};
-  const img = safeWebsite(t['image']);
-  const photos = img && /^https:/.test(img) && /\.(jpe?g|png|webp)(\?|$)/i.test(img) ? [img] : [];
+  const photos = osmPhotos(t);
   return { photos, reviews: [], fetchedAt: new Date().toISOString(),
     ...(t['opening_hours'] ? { hours: [`Orari OpenStreetMap: ${t['opening_hours']}`] } : {}),
     ...(t['description:it'] || t['description'] ? { summary: t['description:it'] ?? t['description'] ?? '' } : {}),
