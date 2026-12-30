@@ -63,7 +63,8 @@ function osmPhotos(tags: Record<string, string>): string[] {
 export function osmDetails(e: OsmElement): PlaceDetails {
   const t = e.tags ?? {};
   const photos = osmPhotos(t);
-  return { photos, reviews: [], fetchedAt: new Date().toISOString(),
+  const fetchedAt = new Date().toISOString();
+  return { photos, photoCheckedAt: fetchedAt, reviews: [], fetchedAt,
     ...(t['opening_hours'] ? { hours: [`Orari OpenStreetMap: ${t['opening_hours']}`] } : {}),
     ...(t['description:it'] || t['description'] ? { summary: t['description:it'] ?? t['description'] ?? '' } : {}),
   };

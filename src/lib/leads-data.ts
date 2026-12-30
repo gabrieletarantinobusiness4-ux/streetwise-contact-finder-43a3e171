@@ -93,10 +93,15 @@ export interface Lead {
 
 export interface PlaceDetails {
   photos: string[];
+  photoCheckedAt?: string;
   hours?: string[];
   summary?: string;
   reviews: { a: string; r: number; t: string }[];
   fetchedAt: string;
+}
+
+export function needsOsmDetailsRefresh(lead: Pick<Lead, "osmId" | "place">): boolean {
+  return !!lead.osmId && (!lead.place || (!lead.place.photos.length && !lead.place.photoCheckedAt));
 }
 
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {

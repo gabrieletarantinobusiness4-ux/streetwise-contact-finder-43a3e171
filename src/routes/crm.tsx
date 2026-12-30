@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { crm, flushCrmLead, previewLink, exportCsv, STAGES, useCrm, type CrmLead, type Stage } from "@/lib/crm-store";
-import { bestWhatsappPhone, mapsUrl, whatsappFollowUpUrl, whatsappSafe, whatsappUrl, type Lead } from "@/lib/leads-data";
+import { bestWhatsappPhone, mapsUrl, needsOsmDetailsRefresh, whatsappFollowUpUrl, whatsappSafe, whatsappUrl, type Lead } from "@/lib/leads-data";
 import { WhatsappSafeBadge } from "@/components/WhatsappSafeBadge";
 import { MockupButton } from "@/components/MockupButton";
 import { InstagramDmButton } from "@/components/InstagramDmButton";
@@ -521,7 +521,7 @@ function PreviewButton({ lead, label = "Anteprima sito" }: { lead: CrmLead; labe
   const stock = useServerFn(fetchStockMedia);
   const [busy, setBusy] = useState(false);
   const href = user ? previewLink(lead, user.id) : `/anteprima?d=${encodePreview(previewFromLead(lead))}`;
-  const needsPlace = !lead.place && !!lead.osmId;
+  const needsPlace = needsOsmDetailsRefresh(lead);
   const needsStock = !lead.stock;
   const needsData = !!user && (needsPlace || !lead.aiContent || needsStock);
   const onClick = async (e: React.MouseEvent) => {

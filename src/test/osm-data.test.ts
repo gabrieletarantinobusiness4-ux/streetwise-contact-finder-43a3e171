@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { osmToLead, osmSearchQuery, osmSearchLeads, osmDetails, type OsmElement } from '@/lib/osm-data';
-import { mapsUrl } from '@/lib/leads-data';
+import { mapsUrl, needsOsmDetailsRefresh } from '@/lib/leads-data';
 import { emailDraft } from '@/lib/email-message';
 import { personalizedMessage } from '@/lib/messages';
 
@@ -38,6 +38,13 @@ describe('Free OpenStreetMap business data', () => {
       'https://example.org/main.jpg',
       'https://example.org/inside.webp',
     ]);
+    expect(details.photoCheckedAt).toBe(details.fetchedAt);
+  });
+  it('refreshes legacy OSM details once when older saved listings have no photo check', () => {
+    expect(needsOsmDetailsRefresh({ osmId: 'osm:node:123', place: { photos: [], reviews: [], fetchedAt: '2026-12-01' } })).toBe(true);
+    expect(needsOsmDetailsRefresh({ osmId: 'osm:node:123', place: { photos: [], reviews: [], fetchedAt: '2026-12-01', photoCheckedAt: '2026-12-30' } })).toBe(false);
+    expect(needsOsmDetailsRefresh({ osmId: 'osm:node:123', place: { photos: ['https://example.org/real.jpg'], reviews: [], fetchedAt: '2026-12-01' } })).toBe(false);
+    expect(needsOsmDetailsRefresh({ place: undefined })).toBe(false);
   });
   it('queries a bounded area for the selected category', () => {
     const q = osmSearchQuery({lat:38,lng:13},5,['Idraulici']);
