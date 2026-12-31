@@ -44,7 +44,7 @@ describe('Free OpenStreetMap business data', () => {
     expect(needsOsmDetailsRefresh({ osmId: 'osm:node:123', place: { photos: [], reviews: [], fetchedAt: '2026-12-01' } })).toBe(true);
     expect(needsOsmDetailsRefresh({ osmId: 'osm:node:123', place: { photos: [], reviews: [], fetchedAt: '2026-12-01', photoCheckedAt: '2026-12-30' } })).toBe(false);
     expect(needsOsmDetailsRefresh({ osmId: 'osm:node:123', place: { photos: ['https://example.org/real.jpg'], reviews: [], fetchedAt: '2026-12-01' } })).toBe(false);
-    expect(needsOsmDetailsRefresh({ place: undefined })).toBe(false);
+    expect(needsOsmDetailsRefresh({})).toBe(false);
   });
   it('queries a bounded area for the selected category', () => {
     const q = osmSearchQuery({lat:38,lng:13},5,['Idraulici']);

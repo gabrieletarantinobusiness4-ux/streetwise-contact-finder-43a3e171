@@ -32,16 +32,6 @@ describe("Preview mobile optimization", () => {
     expect(page).not.toContain("progress={scrollYProgress}");
   });
 
-  it("shows an interactive video carousel on every preview and stops inactive videos", () => {
-    expect(page).toContain("function VideoCarousel(");
-    expect(page).toContain("<VideoCarousel slides={videoSlides} />");
-    expect(page).toContain("function CarouselVideo(");
-    expect(page).toContain("if (active && !reduceMotion)");
-    expect(page).toContain("else video.pause()");
-    expect(page).toContain('aria-label="Video d\'atmosfera"');
-    expect(page).toContain('aria-label="Video successivo"');
-  });
-
   it("adds parallax to both supported gallery layouts without overriding preview scrolling", () => {
     expect(page).toContain("function ParallaxShowcase(");
     expect(page.match(/<ParallaxShowcase /g)).toHaveLength(2);

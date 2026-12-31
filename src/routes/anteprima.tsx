@@ -432,106 +432,6 @@ function ServiceCard({ it, small }: { it: ServiceItem; n?: number; small?: boole
   );
 }
 
-/** Video carousel used in every preview, with only the active muted video autoplaying. */
-function CarouselVideo({ src, poster, title, active, reduceMotion }: { src: string; poster: string; title: string; active: boolean; reduceMotion: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    if (active && !reduceMotion) void video.play().catch(() => undefined);
-    else video.pause();
-  }, [active, reduceMotion, src]);
-  return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster || undefined}
-      muted
-      loop
-      playsInline
-      controls
-      preload={active ? "metadata" : "none"}
-      aria-label={title}
-      className="h-full w-full object-cover"
-    />
-  );
-}
-
-function VideoCarousel({ slides }: { slides: { src: string; poster: string; title: string; by?: string; url?: string }[] }) {
-  const [ref, api] = useEmblaCarousel({ loop: true, align: "center" });
-  const [selected, setSelected] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const [hover, setHover] = useState(false);
-  const reduceMotion = useReducedMotion() ?? false;
-  useEffect(() => {
-    if (!api) return;
-    const onSelect = () => setSelected(api.selectedScrollSnap());
-    onSelect();
-    api.on("select", onSelect);
-    return () => { api.off("select", onSelect); };
-  }, [api]);
-  useEffect(() => {
-    if (!api || !auto || hover || reduceMotion || slides.length < 2) return;
-    const timer = window.setInterval(() => { if (!document.hidden) api.scrollNext(); }, 8000);
-    return () => window.clearInterval(timer);
-  }, [api, auto, hover, reduceMotion, slides.length]);
-  return (
-    <section aria-label="Video d'atmosfera" className="pv-video-carousel mx-auto max-w-6xl px-5 py-16 pv-md:py-24">
-      <div className="mx-auto max-w-2xl text-center">
-        <Eyebrow center>In movimento</Eyebrow>
-        <h2 className="mt-3 text-balance font-display text-3xl font-medium leading-[1.08] tracking-[-0.025em] pv-md:text-5xl">Un’anteprima in video</h2>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground pv-md:text-base">Video d’atmosfera selezionati per il settore, da personalizzare con i contenuti dell’attività.</p>
-      </div>
-      <div className="relative mt-8 pv-md:mt-12" onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
-        <div ref={ref} className="overflow-hidden" onPointerDown={() => setAuto(false)}>
-          <div className="flex touch-pan-y">
-            {slides.map((slide, index) => {
-              const distance = ((index - selected + slides.length + slides.length / 2) % slides.length) - slides.length / 2;
-              const active = distance === 0;
-              return (
-                <div key={slide.src} className="min-w-0 shrink-0 grow-0 basis-[92%] px-2 pv-md:basis-[72%]">
-                  <motion.div
-                    className="relative aspect-video overflow-hidden rounded-[calc(var(--radius)*1.1)] bg-preview-shade shadow-[var(--pv-elev-lg)]"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, ease: "easeOut" }}
-                  >
-                    <CarouselVideo
-                      src={slide.src}
-                      poster={slide.poster}
-                      title={slide.title}
-                      active={active}
-                      reduceMotion={reduceMotion}
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-12 bg-gradient-to-t from-preview-shade/80 to-transparent px-4 pb-4 pt-10 text-preview-hero pv-md:px-6">
-                      <p className="font-display text-lg font-medium tracking-tight pv-md:text-xl">{slide.title}</p>
-                      {slide.by && (
-                        <p className="mt-1 text-xs text-white/80">
-                          Da{" "}
-                          {slide.url
-                            ? <a href={slide.url} target="_blank" rel="noreferrer" className="pointer-events-auto underline underline-offset-2">{slide.by}</a>
-                            : slide.by}
-                        </p>
-                      )}
-                    </div>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="mt-5 flex items-center justify-center gap-4">
-          <button type="button" aria-label="Video precedente" onClick={() => { setAuto(false); api?.scrollPrev(); }} className="grid h-11 w-11 place-items-center rounded-full border border-foreground/10 bg-card text-card-foreground shadow-card transition hover:border-primary hover:text-primary"><ChevronLeft className="h-5 w-5" /></button>
-          <div className="flex items-center gap-1">
-            {slides.map((slide, index) => <button key={slide.src} type="button" aria-label={`Vai al video ${index + 1}`} onClick={() => { setAuto(false); api?.scrollTo(index); }} className="grid h-8 w-8 place-items-center"><span className={`block h-1.5 rounded-full bg-primary transition-all duration-300 ${index === selected ? "w-8" : "w-2.5 opacity-30"}`} /></button>)}
-          </div>
-          <button type="button" aria-label="Video successivo" onClick={() => { setAuto(false); api?.scrollNext(); }} className="grid h-11 w-11 place-items-center rounded-full border border-foreground/10 bg-card text-card-foreground shadow-card transition hover:border-primary hover:text-primary"><ChevronRight className="h-5 w-5" /></button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function ParallaxShowcase({ name, category, city, images, mobile }: { name: string; category: string; city: string; images: string[]; mobile: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
@@ -1065,15 +965,6 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
     ...customSectionLinks,
   ];
   const slides = gallery.map((src, i) => ({ src, title: copy.services[i % copy.services.length] ?? data.n }));
-  const videoSlides = [
-    ...(data.sx?.video ? [{ ...data.sx.video, title: "Video selezionato" }] : []),
-    {
-      src: dedicated === "restaurant" ? DEDICATED_VIDEOS.restaurant : VIDEOS[theme],
-      poster: gallery[1 % gallery.length]!,
-      title: "Film del settore",
-    },
-    { src: MOOD_VIDEOS[theme], poster: gallery[gallery.length - 1]!, title: "Atmosfera" },
-  ].filter((slide, index, all) => all.findIndex((candidate) => candidate.src === slide.src) === index);
   const heroFacts = (data.v > 0 || live || todayHours) && (
     <div className="pv-drop mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-preview-hero/90">
       {data.v > 0 && <span className="inline-flex items-center gap-2"><Stars r={data.r} /><span className="font-semibold tabular-nums">{data.r.toFixed(1)}</span><span>· {data.v} recensioni</span></span>}
@@ -1732,8 +1623,6 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
           ))}
         </dl>
       </section>
-
-      <VideoCarousel slides={videoSlides} />
 
       {sector.callFirst && tel && (
         <section aria-label="Chiamata rapida" className="border-b border-primary/20 bg-primary text-primary-foreground">
