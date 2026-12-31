@@ -532,6 +532,39 @@ function VideoCarousel({ slides }: { slides: { src: string; poster: string; titl
   );
 }
 
+function ParallaxShowcase({ name, category, city, images, mobile }: { name: string; category: string; city: string; images: string[]; mobile: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+  const { scrollYProgress } = usePreviewScroll({ target: ref, offset: ["start end", "end start"] });
+  const active = !mobile && !reduceMotion;
+  const backgroundY = useTransform(scrollYProgress, [0, 1], active ? [30, -30] : [0, 0]);
+  const foregroundY = useTransform(scrollYProgress, [0, 1], active ? [50, -50] : [0, 0]);
+  const titleY = useTransform(scrollYProgress, [0, 1], active ? [20, -20] : [0, 0]);
+  return (
+    <section ref={ref} aria-label={`Galleria fotografica di ${name}`} className="relative isolate mx-auto my-16 flex h-[min(72svh,44rem)] min-h-[28rem] max-w-6xl items-center overflow-hidden bg-preview-shade px-6 text-preview-hero pv-md:my-24 pv-md:px-14">
+      <motion.div aria-hidden="true" className="absolute inset-[-12%]" style={{ y: backgroundY }}>
+        <img src={images[0]!} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover opacity-75" />
+      </motion.div>
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-preview-shade/90 via-preview-shade/45 to-preview-shade/20" />
+      {images[1] && (
+        <motion.div aria-hidden="true" className="absolute right-[7%] top-[13%] h-[52%] w-[44%] max-w-[26rem] overflow-hidden rounded-[calc(var(--radius)*1.1)] border border-white/20 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.8)]" style={{ y: foregroundY }}>
+          <img src={images[1]} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+        </motion.div>
+      )}
+      {images[2] && (
+        <motion.div aria-hidden="true" className="absolute bottom-[10%] right-[34%] h-[26%] w-[23%] max-w-[13rem] overflow-hidden rounded-[calc(var(--radius)*0.9)] border border-white/25 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.8)]" style={{ y: foregroundY }}>
+          <img src={images[2]} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+        </motion.div>
+      )}
+      <motion.div className="relative z-10 max-w-xl" style={{ y: titleY }}>
+        <Eyebrow light>Un primo sguardo</Eyebrow>
+        <h2 className="mt-4 text-balance font-display text-4xl font-medium leading-[1.04] tracking-[-0.04em] pv-md:text-6xl">{name}</h2>
+        <p className="mt-4 text-sm font-medium uppercase tracking-[0.14em] text-white/80 pv-md:text-base">{category} · {city}</p>
+      </motion.div>
+    </section>
+  );
+}
+
 /** Masonry photo wall: tapping a tile opens the shared lightbox. */
 function Mosaic({ photos, onOpen }: { photos: string[]; onOpen: (index: number) => void }) {
   const tiles = photos.slice(0, 6);
@@ -1155,6 +1188,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
     carousel: (<>
+      <ParallaxShowcase name={data.n} category={data.c} city={town} images={gallery} mobile={(rootWidth || 390) < 768} />
       {gallery.length > 1 && (
         <section id="studio" className="pv-band scroll-mt-32 overflow-hidden py-20 text-foreground pv-md:py-28">
           <div className="px-5"><SectionHead center eyebrow={ttl("carousel", 0, sector.place)} title={ttl("carousel", 1, "Guarda dove ti aspettiamo")} text="Trascina o usa le frecce: tocca la foto centrale per ingrandirla." /></div>
@@ -1315,6 +1349,7 @@ export function PreviewPage({ encoded: d, pg, publicId, embedded = false }: { en
       </section>
     </>),
     mosaic: (<>
+      <ParallaxShowcase name={data.n} category={data.c} city={town} images={gallery} mobile={(rootWidth || 390) < 768} />
       <section aria-label="Galleria" id={galleryId === "mosaic" ? "studio" : undefined} className="scroll-mt-32 mx-auto max-w-6xl px-5 py-20 pv-md:py-28">
         <div className="mb-10"><SectionHead center eyebrow={ttl("mosaic", 0, "Galleria")} title={ttl("mosaic", 1, "Uno sguardo da vicino")} text="Tocca una foto per ingrandirla." /></div>
         <Mosaic photos={gallery} onOpen={(i) => openLightbox(gallery, i, data.n)} />

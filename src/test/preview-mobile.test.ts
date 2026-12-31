@@ -42,6 +42,14 @@ describe("Preview mobile optimization", () => {
     expect(page).toContain('aria-label="Video successivo"');
   });
 
+  it("adds parallax to both supported gallery layouts without overriding preview scrolling", () => {
+    expect(page).toContain("function ParallaxShowcase(");
+    expect(page.match(/<ParallaxShowcase /g)).toHaveLength(2);
+    expect(page).toContain("usePreviewScroll({ target: ref");
+    expect(page).toContain("const active = !mobile && !reduceMotion;");
+    expect(page).toContain("style={{ y: backgroundY }}");
+  });
+
   it("adds a decorative, sector-specific 3D hero accent with reduced-motion support", () => {
     expect(page).toContain("const HERO_MARKS: Record<PreviewTheme, LucideIcon>");
     expect(page).toContain("pv-hero-art-caption");
