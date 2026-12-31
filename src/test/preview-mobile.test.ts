@@ -32,10 +32,20 @@ describe("Preview mobile optimization", () => {
     expect(page).not.toContain("progress={scrollYProgress}");
   });
 
+  it("shows an interactive video carousel on every preview and stops inactive videos", () => {
+    expect(page).toContain("function VideoCarousel(");
+    expect(page).toContain("<VideoCarousel slides={videoSlides} />");
+    expect(page).toContain("function CarouselVideo(");
+    expect(page).toContain("if (active && !reduceMotion)");
+    expect(page).toContain("else video.pause()");
+    expect(page).toContain('aria-label="Video d\'atmosfera"');
+    expect(page).toContain('aria-label="Video successivo"');
+  });
+
   it("adds a decorative, sector-specific 3D hero accent with reduced-motion support", () => {
     expect(page).toContain("const HERO_MARKS: Record<PreviewTheme, LucideIcon>");
     expect(page).toContain("pv-hero-art-caption");
-    expect(page).toContain('theme={theme}');
+    expect(page).toContain("theme={theme}");
     expect(css).toContain(".pv-hero-art-orb");
     expect(css).toContain(".pv-hero-art-orbit-one");
     expect(css).toContain(".pv-mobile .pv-hero-art");
@@ -50,7 +60,14 @@ describe("Preview mobile optimization", () => {
   });
 
   it("gives the preview body richer service, story, menu, review and FAQ treatments", () => {
-    for (const hook of ["pv-story-figure", "pv-service-item", "pv-perk-card", "pv-menu-item", "pv-review-card", "pv-faq-row"]) {
+    for (const hook of [
+      "pv-story-figure",
+      "pv-service-item",
+      "pv-perk-card",
+      "pv-menu-item",
+      "pv-review-card",
+      "pv-faq-row",
+    ]) {
       expect(page).toContain(hook);
       expect(css).toContain(`.${hook}`);
     }
@@ -71,10 +88,16 @@ describe("Preview mobile optimization", () => {
   });
 
   it("optimizes text length, wrapping and type scale for phone screens", () => {
-    expect(css).toContain(".pv-mobile.pv-glass-bg :is(h1, h2, h3, p, li, dd, dt, blockquote, figcaption) { overflow-wrap: break-word; hyphens: auto; }");
-    expect(css).toContain(".pv-mobile.pv-glass-bg .pv-hero-split-title { font-size: clamp(2.2rem, 9.5cqw, 2.9rem)");
+    expect(css).toContain(
+      ".pv-mobile.pv-glass-bg :is(h1, h2, h3, p, li, dd, dt, blockquote, figcaption) { overflow-wrap: break-word; hyphens: auto; }",
+    );
+    expect(css).toContain(
+      ".pv-mobile.pv-glass-bg .pv-hero-split-title { font-size: clamp(2.2rem, 9.5cqw, 2.9rem)",
+    );
     expect(css).toContain(".pv-mobile.pv-glass-bg h2 { font-size: clamp(1.45rem, 6.5cqw, 1.9rem)");
-    expect(css).toContain(".pv-mobile .pv-eyebrow { font-size: 0.7rem; letter-spacing: 0.14em; line-height: 1.4; }");
+    expect(css).toContain(
+      ".pv-mobile .pv-eyebrow { font-size: 0.7rem; letter-spacing: 0.14em; line-height: 1.4; }",
+    );
     expect(css).toContain(".pv-mobile .pv-scroll-statement p");
     expect(css).toContain(".pv-mobile .pv-trust-dd");
     expect(css).toContain(".pv-mobile .pv-editorial-row");
@@ -94,7 +117,13 @@ describe("Preview mobile optimization", () => {
     expect(root).toContain("viewport-fit=cover");
     expect(root).toContain("const isPreview = useRouterState");
 
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode("image").buffer })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        arrayBuffer: async () => new TextEncoder().encode("image").buffer,
+      })),
+    );
     const { blob } = await buildSiteZip("Nonna Marì", "encoded-data");
     const zip = await JSZip.loadAsync(blob);
     expect(await zip.file("index.html")!.async("string")).toContain("viewport-fit=cover");
